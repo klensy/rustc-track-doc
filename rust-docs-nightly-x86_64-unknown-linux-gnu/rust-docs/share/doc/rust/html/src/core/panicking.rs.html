@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `library/core/src/panicking.rs`."><title>panicking.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="core" data-themes="" data-resource-suffix="1.102.0" data-rustdoc-version="1.102.0-nightly (c82ce1563 2026-11-27)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files1.102.0.js"></script><script defer src="../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">core/</div>panicking.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Panic support for core
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `library/core/src/panicking.rs`."><title>panicking.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="core" data-themes="" data-resource-suffix="1.102.0" data-rustdoc-version="1.102.0-nightly (6181cc4f0 2026-11-28)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files1.102.0.js"></script><script defer src="../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">core/</div>panicking.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Panic support for core
 <a href=#2 id=2 data-nosnippet>2</a>//!
 <a href=#3 id=3 data-nosnippet>3</a>//! In core, panicking is always done with a message, resulting in a `core::panic::PanicInfo`
 <a href=#4 id=4 data-nosnippet>4</a>//! containing a `fmt::Arguments`. In std, however, panicking can be done with panic_any, which
@@ -58,7 +58,7 @@
 <a href=#58 id=58 data-nosnippet>58</a></span><span class="attr">#[rustc_do_not_const_check] </span><span class="comment">// hooked by const-eval
 <a href=#59 id=59 data-nosnippet>59</a></span><span class="attr">#[rustc_const_stable_indirect] </span><span class="comment">// must follow stable const rules since it is exposed to stable
 <a href=#60 id=60 data-nosnippet>60</a></span><span class="kw">pub const fn </span><a href="../../core/panicking/fn.panic_fmt.html">panic_fmt</a>(fmt: fmt::<a href="fmt/mod.rs.html#783-786">Arguments</a>&lt;<span class="lifetime">'_</span>&gt;) -&gt; ! {
-<a href=#61 id=61 data-nosnippet>61</a>    <span class="kw">if </span><a href="macros/mod.rs.html#1424-1428">cfg!</a>(panic = <span class="string">"immediate-abort"</span>) {
+<a href=#61 id=61 data-nosnippet>61</a>    <span class="kw">if </span><a href="macros/mod.rs.html#1426-1430">cfg!</a>(panic = <span class="string">"immediate-abort"</span>) {
 <a href=#62 id=62 data-nosnippet>62</a>        <span class="kw">super</span>::intrinsics::<a href="intrinsics/mod.rs.html#638">abort_immediate</a>()
 <a href=#63 id=63 data-nosnippet>63</a>    }
 <a href=#64 id=64 data-nosnippet>64</a>
@@ -239,7 +239,7 @@
 <a href=#239 id=239 data-nosnippet>239</a>#[track_caller]
 <a href=#240 id=240 data-nosnippet>240</a>#[rustc_diagnostic_item = <span class="string">"unreachable_display"</span>] </span><span class="comment">// needed for `non-fmt-panics` lint.
 <a href=#241 id=241 data-nosnippet>241</a></span><span class="kw">pub fn </span><a href="../../core/panicking/fn.unreachable_display.html">unreachable_display</a>&lt;T: <a href="fmt/mod.rs.html#1254-1280">fmt::Display</a>&gt;(x: <span class="kw-2">&amp;</span>T) -&gt; ! {
-<a href=#242 id=242 data-nosnippet>242</a>    <a href="#60-81">panic_fmt</a>(<a href="macros/mod.rs.html#1004-1007">format_args!</a>(<span class="string">"internal error: entered unreachable code: {}"</span>, <span class="kw-2">*</span>x));
+<a href=#242 id=242 data-nosnippet>242</a>    <a href="#60-81">panic_fmt</a>(<a href="macros/mod.rs.html#1006-1009">format_args!</a>(<span class="string">"internal error: entered unreachable code: {}"</span>, <span class="kw-2">*</span>x));
 <a href=#243 id=243 data-nosnippet>243</a>}
 <a href=#244 id=244 data-nosnippet>244</a>
 <a href=#245 id=245 data-nosnippet>245</a><span class="doccomment">/// This exists solely for the 2015 edition `panic!` macro to trigger
@@ -259,7 +259,7 @@
 <a href=#259 id=259 data-nosnippet>259</a></span><span class="attr">#[rustc_do_not_const_check] </span><span class="comment">// hooked by const-eval
 <a href=#260 id=260 data-nosnippet>260</a></span><span class="attr">#[rustc_const_stable_indirect] </span><span class="comment">// must follow stable const rules since it is exposed to stable
 <a href=#261 id=261 data-nosnippet>261</a></span><span class="kw">pub const fn </span><a href="../../core/panicking/fn.panic_display.html">panic_display</a>&lt;T: <a href="fmt/mod.rs.html#1254-1280">fmt::Display</a>&gt;(x: <span class="kw-2">&amp;</span>T) -&gt; ! {
-<a href=#262 id=262 data-nosnippet>262</a>    <a href="#60-81">panic_fmt</a>(<a href="macros/mod.rs.html#1004-1007">format_args!</a>(<span class="string">"{}"</span>, <span class="kw-2">*</span>x));
+<a href=#262 id=262 data-nosnippet>262</a>    <a href="#60-81">panic_fmt</a>(<a href="macros/mod.rs.html#1006-1009">format_args!</a>(<span class="string">"{}"</span>, <span class="kw-2">*</span>x));
 <a href=#263 id=263 data-nosnippet>263</a>}
 <a href=#264 id=264 data-nosnippet>264</a>
 <a href=#265 id=265 data-nosnippet>265</a><span class="attr">#[cfg_attr(not(panic = <span class="string">"immediate-abort"</span>), inline(never), cold, optimize(size))]
@@ -267,7 +267,7 @@
 <a href=#267 id=267 data-nosnippet>267</a>#[track_caller]
 <a href=#268 id=268 data-nosnippet>268</a>#[lang = <span class="string">"panic_bounds_check"</span>] </span><span class="comment">// needed by codegen for panic on OOB array/slice access
 <a href=#269 id=269 data-nosnippet>269</a></span><span class="kw">fn </span>panic_bounds_check(index: <a href="../../core/primitive.usize.html">usize</a>, len: <a href="../../core/primitive.usize.html">usize</a>) -&gt; ! {
-<a href=#270 id=270 data-nosnippet>270</a>    <span class="kw">if </span><a href="macros/mod.rs.html#1424-1428">cfg!</a>(panic = <span class="string">"immediate-abort"</span>) {
+<a href=#270 id=270 data-nosnippet>270</a>    <span class="kw">if </span><a href="macros/mod.rs.html#1426-1430">cfg!</a>(panic = <span class="string">"immediate-abort"</span>) {
 <a href=#271 id=271 data-nosnippet>271</a>        <span class="kw">super</span>::intrinsics::<a href="intrinsics/mod.rs.html#638">abort_immediate</a>()
 <a href=#272 id=272 data-nosnippet>272</a>    }
 <a href=#273 id=273 data-nosnippet>273</a>
@@ -280,12 +280,12 @@
 <a href=#280 id=280 data-nosnippet>280</a>#[lang = <span class="string">"panic_misaligned_pointer_dereference"</span>] </span><span class="comment">// needed by codegen for panic on misaligned pointer deref
 <a href=#281 id=281 data-nosnippet>281</a></span><span class="attr">#[rustc_nounwind] </span><span class="comment">// `CheckAlignment` MIR pass requires this function to never unwind
 <a href=#282 id=282 data-nosnippet>282</a></span><span class="kw">fn </span>panic_misaligned_pointer_dereference(required: <a href="../../core/primitive.usize.html">usize</a>, found: <a href="../../core/primitive.usize.html">usize</a>) -&gt; ! {
-<a href=#283 id=283 data-nosnippet>283</a>    <span class="kw">if </span><a href="macros/mod.rs.html#1424-1428">cfg!</a>(panic = <span class="string">"immediate-abort"</span>) {
+<a href=#283 id=283 data-nosnippet>283</a>    <span class="kw">if </span><a href="macros/mod.rs.html#1426-1430">cfg!</a>(panic = <span class="string">"immediate-abort"</span>) {
 <a href=#284 id=284 data-nosnippet>284</a>        <span class="kw">super</span>::intrinsics::<a href="intrinsics/mod.rs.html#638">abort_immediate</a>()
 <a href=#285 id=285 data-nosnippet>285</a>    }
 <a href=#286 id=286 data-nosnippet>286</a>
 <a href=#287 id=287 data-nosnippet>287</a>    <a href="#95-125">panic_nounwind_fmt</a>(
-<a href=#288 id=288 data-nosnippet>288</a>        <a href="macros/mod.rs.html#1004-1007">format_args!</a>(
+<a href=#288 id=288 data-nosnippet>288</a>        <a href="macros/mod.rs.html#1006-1009">format_args!</a>(
 <a href=#289 id=289 data-nosnippet>289</a>            <span class="string">"misaligned pointer dereference: address must be a multiple of {required:#x} but is {found:#x}"
 <a href=#290 id=290 data-nosnippet>290</a>        </span>),
 <a href=#291 id=291 data-nosnippet>291</a>        <span class="comment">/* force_no_backtrace */ </span><span class="bool-val">false</span>,
@@ -298,12 +298,12 @@
 <a href=#298 id=298 data-nosnippet>298</a>#[lang = <span class="string">"panic_null_pointer_dereference"</span>] </span><span class="comment">// needed by codegen for panic on null pointer deref
 <a href=#299 id=299 data-nosnippet>299</a></span><span class="attr">#[rustc_nounwind] </span><span class="comment">// `CheckNull` MIR pass requires this function to never unwind
 <a href=#300 id=300 data-nosnippet>300</a></span><span class="kw">fn </span>panic_null_pointer_dereference() -&gt; ! {
-<a href=#301 id=301 data-nosnippet>301</a>    <span class="kw">if </span><a href="macros/mod.rs.html#1424-1428">cfg!</a>(panic = <span class="string">"immediate-abort"</span>) {
+<a href=#301 id=301 data-nosnippet>301</a>    <span class="kw">if </span><a href="macros/mod.rs.html#1426-1430">cfg!</a>(panic = <span class="string">"immediate-abort"</span>) {
 <a href=#302 id=302 data-nosnippet>302</a>        <span class="kw">super</span>::intrinsics::<a href="intrinsics/mod.rs.html#638">abort_immediate</a>()
 <a href=#303 id=303 data-nosnippet>303</a>    }
 <a href=#304 id=304 data-nosnippet>304</a>
 <a href=#305 id=305 data-nosnippet>305</a>    <a href="#95-125">panic_nounwind_fmt</a>(
-<a href=#306 id=306 data-nosnippet>306</a>        <a href="macros/mod.rs.html#1004-1007">format_args!</a>(<span class="string">"null pointer dereference occurred"</span>),
+<a href=#306 id=306 data-nosnippet>306</a>        <a href="macros/mod.rs.html#1006-1009">format_args!</a>(<span class="string">"null pointer dereference occurred"</span>),
 <a href=#307 id=307 data-nosnippet>307</a>        <span class="comment">/* force_no_backtrace */ </span><span class="bool-val">false</span>,
 <a href=#308 id=308 data-nosnippet>308</a>    )
 <a href=#309 id=309 data-nosnippet>309</a>}
@@ -314,11 +314,11 @@
 <a href=#314 id=314 data-nosnippet>314</a>#[lang = <span class="string">"panic_null_reference_constructed"</span>] </span><span class="comment">// needed by codegen for panic on null reference formation
 <a href=#315 id=315 data-nosnippet>315</a></span><span class="attr">#[rustc_nounwind] </span><span class="comment">// `CheckNull` MIR pass requires this function to never unwind
 <a href=#316 id=316 data-nosnippet>316</a></span><span class="kw">fn </span>panic_null_reference_constructed() -&gt; ! {
-<a href=#317 id=317 data-nosnippet>317</a>    <span class="kw">if </span><a href="macros/mod.rs.html#1424-1428">cfg!</a>(panic = <span class="string">"immediate-abort"</span>) {
+<a href=#317 id=317 data-nosnippet>317</a>    <span class="kw">if </span><a href="macros/mod.rs.html#1426-1430">cfg!</a>(panic = <span class="string">"immediate-abort"</span>) {
 <a href=#318 id=318 data-nosnippet>318</a>        <span class="kw">super</span>::intrinsics::<a href="intrinsics/mod.rs.html#638">abort_immediate</a>()
 <a href=#319 id=319 data-nosnippet>319</a>    }
 <a href=#320 id=320 data-nosnippet>320</a>
-<a href=#321 id=321 data-nosnippet>321</a>    <a href="#95-125">panic_nounwind_fmt</a>(<a href="macros/mod.rs.html#1004-1007">format_args!</a>(<span class="string">"null reference produced"</span>), <span class="comment">/* force_no_backtrace */ </span><span class="bool-val">false</span>)
+<a href=#321 id=321 data-nosnippet>321</a>    <a href="#95-125">panic_nounwind_fmt</a>(<a href="macros/mod.rs.html#1006-1009">format_args!</a>(<span class="string">"null reference produced"</span>), <span class="comment">/* force_no_backtrace */ </span><span class="bool-val">false</span>)
 <a href=#322 id=322 data-nosnippet>322</a>}
 <a href=#323 id=323 data-nosnippet>323</a>
 <a href=#324 id=324 data-nosnippet>324</a><span class="attr">#[cfg_attr(not(panic = <span class="string">"immediate-abort"</span>), inline(never), cold, optimize(size))]
@@ -327,12 +327,12 @@
 <a href=#327 id=327 data-nosnippet>327</a>#[lang = <span class="string">"panic_invalid_enum_construction"</span>] </span><span class="comment">// needed by codegen for panic on invalid enum construction.
 <a href=#328 id=328 data-nosnippet>328</a></span><span class="attr">#[rustc_nounwind] </span><span class="comment">// `CheckEnums` MIR pass requires this function to never unwind
 <a href=#329 id=329 data-nosnippet>329</a></span><span class="kw">fn </span>panic_invalid_enum_construction(source: <a href="../../core/primitive.u128.html">u128</a>) -&gt; ! {
-<a href=#330 id=330 data-nosnippet>330</a>    <span class="kw">if </span><a href="macros/mod.rs.html#1424-1428">cfg!</a>(panic = <span class="string">"immediate-abort"</span>) {
+<a href=#330 id=330 data-nosnippet>330</a>    <span class="kw">if </span><a href="macros/mod.rs.html#1426-1430">cfg!</a>(panic = <span class="string">"immediate-abort"</span>) {
 <a href=#331 id=331 data-nosnippet>331</a>        <span class="kw">super</span>::intrinsics::<a href="intrinsics/mod.rs.html#638">abort_immediate</a>()
 <a href=#332 id=332 data-nosnippet>332</a>    }
 <a href=#333 id=333 data-nosnippet>333</a>
 <a href=#334 id=334 data-nosnippet>334</a>    <a href="#95-125">panic_nounwind_fmt</a>(
-<a href=#335 id=335 data-nosnippet>335</a>        <a href="macros/mod.rs.html#1004-1007">format_args!</a>(<span class="string">"trying to construct an enum from an invalid value {source:#x}"</span>),
+<a href=#335 id=335 data-nosnippet>335</a>        <a href="macros/mod.rs.html#1006-1009">format_args!</a>(<span class="string">"trying to construct an enum from an invalid value {source:#x}"</span>),
 <a href=#336 id=336 data-nosnippet>336</a>        <span class="comment">/* force_no_backtrace */ </span><span class="bool-val">false</span>,
 <a href=#337 id=337 data-nosnippet>337</a>    )
 <a href=#338 id=338 data-nosnippet>338</a>}

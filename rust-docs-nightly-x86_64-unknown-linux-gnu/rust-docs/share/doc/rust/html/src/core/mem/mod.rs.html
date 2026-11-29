@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `library/core/src/mem/mod.rs`."><title>mod.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="core" data-themes="" data-resource-suffix="1.102.0" data-rustdoc-version="1.102.0-nightly (c82ce1563 2026-11-27)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files1.102.0.js"></script><script defer src="../../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">core/mem/</div>mod.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-4"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Basic functions for dealing with memory, values, and types.
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `library/core/src/mem/mod.rs`."><title>mod.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="core" data-themes="" data-resource-suffix="1.102.0" data-rustdoc-version="1.102.0-nightly (6181cc4f0 2026-11-28)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files1.102.0.js"></script><script defer src="../../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">core/mem/</div>mod.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-4"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Basic functions for dealing with memory, values, and types.
 <a href=#2 id=2 data-nosnippet>2</a>//!
 <a href=#3 id=3 data-nosnippet>3</a>//! The contents of this module can be seen as belonging to a few families:
 <a href=#4 id=4 data-nosnippet>4</a>//!
@@ -12,12 +12,12 @@
 <a href=#12 id=12 data-nosnippet>12</a>//! * [`discriminant`]
 <a href=#13 id=13 data-nosnippet>13</a>//!   allows comparing the variants of [`enum`] values while ignoring their fields.
 <a href=#14 id=14 data-nosnippet>14</a>//!
-<a href=#15 id=15 data-nosnippet>15</a>//! * [`forget`] and [`ManuallyDrop`]
-<a href=#16 id=16 data-nosnippet>16</a>//!   prevent destructors from running, which is used in certain kinds of ownership transfer.
-<a href=#17 id=17 data-nosnippet>17</a>//!   [`needs_drop`]
-<a href=#18 id=18 data-nosnippet>18</a>//!   tells you whether a type’s destructor even does anything.
+<a href=#15 id=15 data-nosnippet>15</a>//! * [`DropGuard`] adds ad-hoc destructors;
+<a href=#16 id=16 data-nosnippet>16</a>//!   [`forget`] and [`ManuallyDrop`] prevent destructors from running,
+<a href=#17 id=17 data-nosnippet>17</a>//!   which is used in certain kinds of ownership transfer; and
+<a href=#18 id=18 data-nosnippet>18</a>//!   [`needs_drop`]  tells you whether a type’s destructor even does anything.
 <a href=#19 id=19 data-nosnippet>19</a>//!
-<a href=#20 id=20 data-nosnippet>20</a>//! * [`transmute`], [`transmute_copy`], and [`MaybeUninit`]
+<a href=#20 id=20 data-nosnippet>20</a>//! * [`transmute`], [`transmute_copy`], [`MaybeUninit`], and [`conjure_zst`]
 <a href=#21 id=21 data-nosnippet>21</a>//!   convert and construct values in [`unsafe`] ways.
 <a href=#22 id=22 data-nosnippet>22</a>//!
 <a href=#23 id=23 data-nosnippet>23</a>//! See also the [`alloc`] and [`ptr`] modules for more primitive operations on memory.
@@ -799,7 +799,7 @@
 <a href=#799 id=799 data-nosnippet>799</a>
 <a href=#800 id=800 data-nosnippet>800</a>        <span class="comment">// Fill memory with 0x01, as an imperfect mitigation for old code that uses this function on
 <a href=#801 id=801 data-nosnippet>801</a>        // bool, nonnull, and noundef types. But don't do this if we actively want to detect UB.
-<a href=#802 id=802 data-nosnippet>802</a>        </span><span class="kw">if </span>!<a href="../macros/mod.rs.html#1424-1428">cfg!</a>(any(miri, sanitize = <span class="string">"memory"</span>)) {
+<a href=#802 id=802 data-nosnippet>802</a>        </span><span class="kw">if </span>!<a href="../macros/mod.rs.html#1426-1430">cfg!</a>(any(miri, sanitize = <span class="string">"memory"</span>)) {
 <a href=#803 id=803 data-nosnippet>803</a>            <a href="#798">val</a>.<a href="maybe_uninit.rs.html#659-662">as_mut_ptr</a>().<a href="../ptr/mut_ptr.rs.html#1451-1457">write_bytes</a>(<span class="number">0x01</span>, <span class="number">1</span>);
 <a href=#804 id=804 data-nosnippet>804</a>        }
 <a href=#805 id=805 data-nosnippet>805</a>
@@ -1272,7 +1272,7 @@
 <a href=#1272 id=1272 data-nosnippet>1272</a></span><span class="attr">#[inline]
 <a href=#1273 id=1273 data-nosnippet>1273</a>#[rustc_no_writable]
 <a href=#1274 id=1274 data-nosnippet>1274</a></span><span class="kw">pub const unsafe fn </span><a href="../../../core/mem/fn.transmute_neo.html">transmute_neo</a>&lt;Src, Dst&gt;(src: Src) -&gt; Dst {
-<a href=#1275 id=1275 data-nosnippet>1275</a>    <span class="kw">const </span>{ <a href="../macros/mod.rs.html#1738-1741">assert!</a>(Src::SIZE == Dst::SIZE) };
+<a href=#1275 id=1275 data-nosnippet>1275</a>    <span class="kw">const </span>{ <a href="../macros/mod.rs.html#1740-1743">assert!</a>(Src::SIZE == Dst::SIZE) };
 <a href=#1276 id=1276 data-nosnippet>1276</a>
 <a href=#1277 id=1277 data-nosnippet>1277</a>    <span class="comment">// SAFETY: the const-assert just checked that they're the same size,
 <a href=#1278 id=1278 data-nosnippet>1278</a>    // and any other safety invariants need to be upheld by the caller.
@@ -1291,50 +1291,50 @@
 <a href=#1291 id=1291 data-nosnippet>1291</a>
 <a href=#1292 id=1292 data-nosnippet>1292</a><span class="kw">impl</span>&lt;T&gt; <a href="#1286">Discriminant</a>&lt;T&gt; {
 <a href=#1293 id=1293 data-nosnippet>1293</a>    <span class="doccomment">/// Returns an ordering key for this [`Discriminant`] that has an unstable
-<a href=#1294 id=1294 data-nosnippet>1294</a>    /// implementation with regards to *semantic versioning*. This is not the be confused
-<a href=#1295 id=1295 data-nosnippet>1295</a>    /// with an [*"unstable sort"*].
+<a href=#1294 id=1294 data-nosnippet>1294</a>    /// implementation with regards to *semantic versioning*. This is not to be
+<a href=#1295 id=1295 data-nosnippet>1295</a>    /// confused with an [*"unstable sort"*].
 <a href=#1296 id=1296 data-nosnippet>1296</a>    ///
 <a href=#1297 id=1297 data-nosnippet>1297</a>    /// Because all types have a publicly accessible [`Discriminant`], regardless
 <a href=#1298 id=1298 data-nosnippet>1298</a>    /// of whether the order of said type is a part of its stability guarantees,
 <a href=#1299 id=1299 data-nosnippet>1299</a>    /// the exact ordering of the returned [`DiscriminantOrd`] cannot be relied on
-<a href=#1300 id=1300 data-nosnippet>1300</a>    /// for stability across crates. This is similar to the stability of the size
-<a href=#1301 id=1301 data-nosnippet>1301</a>    /// of a type as returned by [`size_of`].
+<a href=#1300 id=1300 data-nosnippet>1300</a>    /// for stability across crate boundaries. This is similar to the stability
+<a href=#1301 id=1301 data-nosnippet>1301</a>    /// of the size of a type as returned by [`size_of`].
 <a href=#1302 id=1302 data-nosnippet>1302</a>    ///
-<a href=#1303 id=1303 data-nosnippet>1303</a>    /// Enum values will be ordered based on the source declaration and `repr` values
-<a href=#1304 id=1304 data-nosnippet>1304</a>    /// of their variants, consistent with derived implementations of [`PartialOrd`]
-<a href=#1305 id=1305 data-nosnippet>1305</a>    /// and [`Ord`]. Noting that only the discriminant and no field values are considered.
-<a href=#1306 id=1306 data-nosnippet>1306</a>    /// All other kinds of values have an *unspecified* ordering, but will _typically_
-<a href=#1307 id=1307 data-nosnippet>1307</a>    /// be trivially ordered as equivalent.
-<a href=#1308 id=1308 data-nosnippet>1308</a>    ///
-<a href=#1309 id=1309 data-nosnippet>1309</a>    /// Users of this function should instead rely on the [`Ord`] implementation
-<a href=#1310 id=1310 data-nosnippet>1310</a>    /// of `T` wherever possible.
-<a href=#1311 id=1311 data-nosnippet>1311</a>    ///
-<a href=#1312 id=1312 data-nosnippet>1312</a>    /// # Examples
-<a href=#1313 id=1313 data-nosnippet>1313</a>    ///
-<a href=#1314 id=1314 data-nosnippet>1314</a>    /// ```
-<a href=#1315 id=1315 data-nosnippet>1315</a>    /// #![feature(discriminant_ord)]
-<a href=#1316 id=1316 data-nosnippet>1316</a>    ///
-<a href=#1317 id=1317 data-nosnippet>1317</a>    /// use std::cmp::Ordering;
-<a href=#1318 id=1318 data-nosnippet>1318</a>    /// use std::mem::discriminant;
-<a href=#1319 id=1319 data-nosnippet>1319</a>    /// # use std::assert_matches;
-<a href=#1320 id=1320 data-nosnippet>1320</a>    ///
-<a href=#1321 id=1321 data-nosnippet>1321</a>    /// enum Foo { A(i32), B(i32) }
-<a href=#1322 id=1322 data-nosnippet>1322</a>    ///
-<a href=#1323 id=1323 data-nosnippet>1323</a>    /// // Equivalent arms will compare equal regardless of contained data
-<a href=#1324 id=1324 data-nosnippet>1324</a>    /// assert_matches!(
-<a href=#1325 id=1325 data-nosnippet>1325</a>    ///     discriminant(&amp;Foo::A(1)).ord().cmp(&amp;discriminant(&amp;Foo::A(2)).ord()),
-<a href=#1326 id=1326 data-nosnippet>1326</a>    ///     Ordering::Equal,
-<a href=#1327 id=1327 data-nosnippet>1327</a>    /// );
-<a href=#1328 id=1328 data-nosnippet>1328</a>    ///
-<a href=#1329 id=1329 data-nosnippet>1329</a>    /// // Inequivalent arms will compare not-equal
-<a href=#1330 id=1330 data-nosnippet>1330</a>    /// assert_matches!(
-<a href=#1331 id=1331 data-nosnippet>1331</a>    ///     discriminant(&amp;Foo::A(1)).ord().cmp(&amp;discriminant(&amp;Foo::B(1)).ord()),
-<a href=#1332 id=1332 data-nosnippet>1332</a>    ///     Ordering::Less | Ordering::Greater,
-<a href=#1333 id=1333 data-nosnippet>1333</a>    /// );
-<a href=#1334 id=1334 data-nosnippet>1334</a>    /// ```
-<a href=#1335 id=1335 data-nosnippet>1335</a>    ///
-<a href=#1336 id=1336 data-nosnippet>1336</a>    /// Upstream libraries and the compiler are free to change the exact ordering
-<a href=#1337 id=1337 data-nosnippet>1337</a>    /// of discriminants. The below _may_ break at any time:
+<a href=#1303 id=1303 data-nosnippet>1303</a>    /// Discriminants from enums will be ordered based on the source declaration
+<a href=#1304 id=1304 data-nosnippet>1304</a>    /// and assigned values of their variants, consistent with derived implementations
+<a href=#1305 id=1305 data-nosnippet>1305</a>    /// of [`PartialOrd`] and [`Ord`]. All other kinds of discriminants have an
+<a href=#1306 id=1306 data-nosnippet>1306</a>    /// *unspecified*  ordering, but will _typically_ be trivially ordered as equivalent.
+<a href=#1307 id=1307 data-nosnippet>1307</a>    ///
+<a href=#1308 id=1308 data-nosnippet>1308</a>    /// Users of this function should instead rely on the [`Ord`] implementation
+<a href=#1309 id=1309 data-nosnippet>1309</a>    /// of `T` wherever possible.
+<a href=#1310 id=1310 data-nosnippet>1310</a>    ///
+<a href=#1311 id=1311 data-nosnippet>1311</a>    /// # Examples
+<a href=#1312 id=1312 data-nosnippet>1312</a>    ///
+<a href=#1313 id=1313 data-nosnippet>1313</a>    /// ```
+<a href=#1314 id=1314 data-nosnippet>1314</a>    /// #![feature(discriminant_ord)]
+<a href=#1315 id=1315 data-nosnippet>1315</a>    ///
+<a href=#1316 id=1316 data-nosnippet>1316</a>    /// use std::cmp::Ordering;
+<a href=#1317 id=1317 data-nosnippet>1317</a>    /// use std::mem::discriminant;
+<a href=#1318 id=1318 data-nosnippet>1318</a>    /// # use std::assert_matches;
+<a href=#1319 id=1319 data-nosnippet>1319</a>    ///
+<a href=#1320 id=1320 data-nosnippet>1320</a>    /// enum Foo { A(i32), B(i32) }
+<a href=#1321 id=1321 data-nosnippet>1321</a>    ///
+<a href=#1322 id=1322 data-nosnippet>1322</a>    /// // Equivalent variants will compare equal regardless of contained data
+<a href=#1323 id=1323 data-nosnippet>1323</a>    /// assert_matches!(
+<a href=#1324 id=1324 data-nosnippet>1324</a>    ///     discriminant(&amp;Foo::A(1)).ord().cmp(&amp;discriminant(&amp;Foo::A(2)).ord()),
+<a href=#1325 id=1325 data-nosnippet>1325</a>    ///     Ordering::Equal,
+<a href=#1326 id=1326 data-nosnippet>1326</a>    /// );
+<a href=#1327 id=1327 data-nosnippet>1327</a>    ///
+<a href=#1328 id=1328 data-nosnippet>1328</a>    /// // Non-equivalent variants will compare not-equal
+<a href=#1329 id=1329 data-nosnippet>1329</a>    /// assert_matches!(
+<a href=#1330 id=1330 data-nosnippet>1330</a>    ///     discriminant(&amp;Foo::A(1)).ord().cmp(&amp;discriminant(&amp;Foo::B(1)).ord()),
+<a href=#1331 id=1331 data-nosnippet>1331</a>    ///     Ordering::Less | Ordering::Greater,
+<a href=#1332 id=1332 data-nosnippet>1332</a>    /// );
+<a href=#1333 id=1333 data-nosnippet>1333</a>    /// ```
+<a href=#1334 id=1334 data-nosnippet>1334</a>    ///
+<a href=#1335 id=1335 data-nosnippet>1335</a>    /// Upstream libraries and the compiler are free to change the exact ordering
+<a href=#1336 id=1336 data-nosnippet>1336</a>    /// of discriminants unless they are explicitly documented as stable.
+<a href=#1337 id=1337 data-nosnippet>1337</a>    /// The below _may_ break at any time:
 <a href=#1338 id=1338 data-nosnippet>1338</a>    ///
 <a href=#1339 id=1339 data-nosnippet>1339</a>    /// ```should_panic
 <a href=#1340 id=1340 data-nosnippet>1340</a>    /// # #![feature(discriminant_ord)]
