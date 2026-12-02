@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"macro":[["raw_handle",1]],"struct":["LocalHandle","MutHandle","RefHandle"],"trait":["DerefPlace","PlaceHandle","PlaceProxy","ProjectPlace","Subplace"]};
