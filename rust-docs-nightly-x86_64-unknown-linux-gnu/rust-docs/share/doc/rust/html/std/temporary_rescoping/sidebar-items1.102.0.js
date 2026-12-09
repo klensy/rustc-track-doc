@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"macro":[["extend",1],["scope",1]]};
