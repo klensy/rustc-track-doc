@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["__fastfail","codeview_annotation"],"trait":["CodeViewAnnotationArgs"]};
+window.SIDEBAR_ITEMS = {"fn":["codeview_annotation"],"trait":["CodeViewAnnotationArgs"]};
