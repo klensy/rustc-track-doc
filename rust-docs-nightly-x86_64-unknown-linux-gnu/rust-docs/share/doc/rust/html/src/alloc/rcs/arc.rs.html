@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `/rustc/09a4ad6b65feb4e363c5625faf96a1e53db026b5/library/alloc/src/rcs/arc.rs`."><title>arc.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="alloc" data-themes="" data-resource-suffix="1.102.0" data-rustdoc-version="1.102.0-nightly (09a4ad6b6 2026-12-16)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files1.102.0.js"></script><script defer src="../../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">alloc/rcs/</div>arc.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-4"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="kw">use </span><a href="https://doc.rust-lang.org/nightly/core/any/trait.Any.html">core::any::Any</a>;
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `/rustc/78147363537551730187a46a130ed2bc2b08a8bd/library/alloc/src/rcs/arc.rs`."><title>arc.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="alloc" data-themes="" data-resource-suffix="1.102.0" data-rustdoc-version="1.102.0-nightly (781473635 2026-12-17)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files1.102.0.js"></script><script defer src="../../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">alloc/rcs/</div>arc.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-4"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="kw">use </span><a href="https://doc.rust-lang.org/nightly/core/any/trait.Any.html">core::any::Any</a>;
 <a href=#2 id=2 data-nosnippet>2</a><span class="kw">use </span><a href="https://doc.rust-lang.org/nightly/core/cell/trait.CloneFromCell.html">core::cell::CloneFromCell</a>;
 <a href=#3 id=3 data-nosnippet>3</a><span class="attr">#[cfg(not(no_global_oom_handling))]
 <a href=#4 id=4 data-nosnippet>4</a></span><span class="kw">use </span><a href="https://doc.rust-lang.org/nightly/core/clone/trait.TrivialClone.html">core::clone::TrivialClone</a>;
@@ -28,7 +28,7 @@
 <a href=#28 id=28 data-nosnippet>28</a>    <a href="../../../alloc/alloc/struct.AllocError.html">AllocError</a>, <a href="../../../alloc/alloc/trait.Allocator.html">Allocator</a>, <a href="../../../alloc/alloc/trait.AllocatorClone.html">AllocatorClone</a>, <a href="../../../alloc/alloc/trait.AllocatorNightly.html">AllocatorNightly</a>, <a href="../alloc.rs.html#86">Global</a>, <a href="../../../alloc/alloc/struct.Layout.html">Layout</a>, <a href="../../../alloc/alloc/trait.StaticAllocator.html">StaticAllocator</a>,
 <a href=#29 id=29 data-nosnippet>29</a>};
 <a href=#30 id=30 data-nosnippet>30</a><span class="kw">use </span><span class="kw">crate</span>::borrow::{<a href="../borrow.rs.html#169-180">Cow</a>, <a href="../borrow.rs.html#27-69">ToOwned</a>};
-<a href=#31 id=31 data-nosnippet>31</a><span class="kw">use </span><a href="../boxed.rs.html#308-311"><span class="kw">crate</span>::boxed::Box</a>;
+<a href=#31 id=31 data-nosnippet>31</a><span class="kw">use </span><a href="../boxed.rs.html#307-310"><span class="kw">crate</span>::boxed::Box</a>;
 <a href=#32 id=32 data-nosnippet>32</a><span class="kw">use </span><a href="rc.rs.html#3438-3440"><span class="kw">crate</span>::rc::is_dangling</a>;
 <a href=#33 id=33 data-nosnippet>33</a><span class="attr">#[cfg(not(no_global_oom_handling))]
 <a href=#34 id=34 data-nosnippet>34</a></span><span class="kw">use </span><a href="../string.rs.html#357-359"><span class="kw">crate</span>::string::String</a>;
@@ -438,13 +438,13 @@
 <a href=#438 id=438 data-nosnippet>438</a>    </span><span class="kw">pub fn </span>new(data: T) -&gt; <a href="#265-275">Arc</a>&lt;T&gt; {
 <a href=#439 id=439 data-nosnippet>439</a>        <span class="comment">// Start the weak pointer count as 1 which is the weak pointer that's
 <a href=#440 id=440 data-nosnippet>440</a>        // held by all the strong pointers (kinda), see std/rc.rs for more info
-<a href=#441 id=441 data-nosnippet>441</a>        </span><span class="kw">let </span>x: <a href="../boxed.rs.html#308-311">Box</a>&lt;<span class="kw">_</span>&gt; = <a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#368-376">new</a>(<a href="#394-407">ArcInner</a> {
+<a href=#441 id=441 data-nosnippet>441</a>        </span><span class="kw">let </span>x: <a href="../boxed.rs.html#307-310">Box</a>&lt;<span class="kw">_</span>&gt; = <a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#367-375">new</a>(<a href="#394-407">ArcInner</a> {
 <a href=#442 id=442 data-nosnippet>442</a>            strong: atomic::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/type.AtomicUsize.html">AtomicUsize</a>::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/struct.Atomic.html#method.new">new</a>(<span class="number">1</span>),
 <a href=#443 id=443 data-nosnippet>443</a>            weak: atomic::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/type.AtomicUsize.html">AtomicUsize</a>::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/struct.Atomic.html#method.new">new</a>(<span class="number">1</span>),
 <a href=#444 id=444 data-nosnippet>444</a>            <a href="#438">data</a>,
 <a href=#445 id=445 data-nosnippet>445</a>        });
 <a href=#446 id=446 data-nosnippet>446</a>        <span class="comment">// SAFETY: Pointer is valid.
-<a href=#447 id=447 data-nosnippet>447</a>        </span><span class="kw">unsafe </span>{ <span class="self">Self</span>::<a href="#299-302">from_inner</a>(<a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#1620-1627">into_non_null</a>(<a href="#441">x</a>)) }
+<a href=#447 id=447 data-nosnippet>447</a>        </span><span class="kw">unsafe </span>{ <span class="self">Self</span>::<a href="#299-302">from_inner</a>(<a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#1645-1652">into_non_null</a>(<a href="#441">x</a>)) }
 <a href=#448 id=448 data-nosnippet>448</a>    }
 <a href=#449 id=449 data-nosnippet>449</a>
 <a href=#450 id=450 data-nosnippet>450</a>    <span class="doccomment">/// Constructs a new `Arc&lt;T&gt;` while giving you a `Weak&lt;T&gt;` to the allocation,
@@ -606,13 +606,13 @@
 <a href=#606 id=606 data-nosnippet>606</a>    </span><span class="kw">pub fn </span>try_new(data: T) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html">Result</a>&lt;<a href="#265-275">Arc</a>&lt;T&gt;, <a href="../../../alloc/alloc/struct.AllocError.html">AllocError</a>&gt; {
 <a href=#607 id=607 data-nosnippet>607</a>        <span class="comment">// Start the weak pointer count as 1 which is the weak pointer that's
 <a href=#608 id=608 data-nosnippet>608</a>        // held by all the strong pointers (kinda), see std/rc.rs for more info
-<a href=#609 id=609 data-nosnippet>609</a>        </span><span class="kw">let </span>x: <a href="../boxed.rs.html#308-311">Box</a>&lt;<span class="kw">_</span>&gt; = Box::try_new(ArcInner {
+<a href=#609 id=609 data-nosnippet>609</a>        </span><span class="kw">let </span>x: <a href="../boxed.rs.html#307-310">Box</a>&lt;<span class="kw">_</span>&gt; = Box::try_new(ArcInner {
 <a href=#610 id=610 data-nosnippet>610</a>            strong: atomic::AtomicUsize::new(<span class="number">1</span>),
 <a href=#611 id=611 data-nosnippet>611</a>            weak: atomic::AtomicUsize::new(<span class="number">1</span>),
 <a href=#612 id=612 data-nosnippet>612</a>            data,
 <a href=#613 id=613 data-nosnippet>613</a>        })<span class="question-mark">?</span>;
 <a href=#614 id=614 data-nosnippet>614</a>        <span class="comment">// SAFETY: Pointer is valid.
-<a href=#615 id=615 data-nosnippet>615</a>        </span><span class="kw">unsafe </span>{ <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html#variant.Ok">Ok</a>(<span class="self">Self</span>::<a href="#299-302">from_inner</a>(<a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#1620-1627">into_non_null</a>(<a href="#609">x</a>))) }
+<a href=#615 id=615 data-nosnippet>615</a>        </span><span class="kw">unsafe </span>{ <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html#variant.Ok">Ok</a>(<span class="self">Self</span>::<a href="#299-302">from_inner</a>(<a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#1645-1652">into_non_null</a>(<a href="#609">x</a>))) }
 <a href=#616 id=616 data-nosnippet>616</a>    }
 <a href=#617 id=617 data-nosnippet>617</a>
 <a href=#618 id=618 data-nosnippet>618</a>    <span class="doccomment">/// Constructs a new `Arc` with uninitialized contents, returning an error
@@ -700,7 +700,7 @@
 <a href=#700 id=700 data-nosnippet>700</a>    </span><span class="kw">pub fn </span>new_in(data: T, alloc: A) -&gt; <a href="#265-275">Arc</a>&lt;T, A&gt; {
 <a href=#701 id=701 data-nosnippet>701</a>        <span class="comment">// Start the weak pointer count as 1 which is the weak pointer that's
 <a href=#702 id=702 data-nosnippet>702</a>        // held by all the strong pointers (kinda), see std/rc.rs for more info
-<a href=#703 id=703 data-nosnippet>703</a>        </span><span class="kw">let </span>x = <a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#533-538">new_in</a>(
+<a href=#703 id=703 data-nosnippet>703</a>        </span><span class="kw">let </span>x = <a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#532-537">new_in</a>(
 <a href=#704 id=704 data-nosnippet>704</a>            <a href="#394-407">ArcInner</a> {
 <a href=#705 id=705 data-nosnippet>705</a>                strong: atomic::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/type.AtomicUsize.html">AtomicUsize</a>::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/struct.Atomic.html#method.new">new</a>(<span class="number">1</span>),
 <a href=#706 id=706 data-nosnippet>706</a>                weak: atomic::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/type.AtomicUsize.html">AtomicUsize</a>::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/struct.Atomic.html#method.new">new</a>(<span class="number">1</span>),
@@ -708,7 +708,7 @@
 <a href=#708 id=708 data-nosnippet>708</a>            },
 <a href=#709 id=709 data-nosnippet>709</a>            <a href="#700">alloc</a>,
 <a href=#710 id=710 data-nosnippet>710</a>        );
-<a href=#711 id=711 data-nosnippet>711</a>        <span class="kw">let </span>(ptr, alloc) = <a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#1867-1871">into_non_null_with_allocator</a>(<a href="#703">x</a>);
+<a href=#711 id=711 data-nosnippet>711</a>        <span class="kw">let </span>(ptr, alloc) = <a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#1892-1896">into_non_null_with_allocator</a>(<a href="#703">x</a>);
 <a href=#712 id=712 data-nosnippet>712</a>        <span class="comment">// SAFETY: Pointer is valid.
 <a href=#713 id=713 data-nosnippet>713</a>        </span><span class="kw">unsafe </span>{ <span class="self">Self</span>::<a href="#319-321">from_inner_in</a>(<a href="#711">ptr</a>, <a href="#711">alloc</a>) }
 <a href=#714 id=714 data-nosnippet>714</a>    }
@@ -828,7 +828,7 @@
 <a href=#828 id=828 data-nosnippet>828</a>    {
 <a href=#829 id=829 data-nosnippet>829</a>        <span class="comment">// Construct the inner in the "uninitialized" state with a single
 <a href=#830 id=830 data-nosnippet>830</a>        // weak reference.
-<a href=#831 id=831 data-nosnippet>831</a>        </span><span class="kw">let </span>(uninit_ptr, alloc) = <a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#1867-1871">into_non_null_with_allocator</a>(<a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#533-538">new_in</a>(
+<a href=#831 id=831 data-nosnippet>831</a>        </span><span class="kw">let </span>(uninit_ptr, alloc) = <a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#1892-1896">into_non_null_with_allocator</a>(<a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#532-537">new_in</a>(
 <a href=#832 id=832 data-nosnippet>832</a>            <a href="#394-407">ArcInner</a> {
 <a href=#833 id=833 data-nosnippet>833</a>                strong: atomic::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/type.AtomicUsize.html">AtomicUsize</a>::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/struct.Atomic.html#method.new">new</a>(<span class="number">0</span>),
 <a href=#834 id=834 data-nosnippet>834</a>                weak: atomic::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/type.AtomicUsize.html">AtomicUsize</a>::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/struct.Atomic.html#method.new">new</a>(<span class="number">1</span>),
@@ -931,7 +931,7 @@
 <a href=#931 id=931 data-nosnippet>931</a>            },
 <a href=#932 id=932 data-nosnippet>932</a>            alloc,
 <a href=#933 id=933 data-nosnippet>933</a>        )<span class="question-mark">?</span>;
-<a href=#934 id=934 data-nosnippet>934</a>        <span class="kw">let </span>(ptr, alloc) = <a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#1867-1871">into_non_null_with_allocator</a>(<a href="#926">x</a>);
+<a href=#934 id=934 data-nosnippet>934</a>        <span class="kw">let </span>(ptr, alloc) = <a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#1892-1896">into_non_null_with_allocator</a>(<a href="#926">x</a>);
 <a href=#935 id=935 data-nosnippet>935</a>        <span class="comment">// SAFETY: Pointer is valid since we created it.
 <a href=#936 id=936 data-nosnippet>936</a>        </span><a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html#variant.Ok">Ok</a>(<span class="kw">unsafe </span>{ <span class="self">Self</span>::<a href="#319-321">from_inner_in</a>(<a href="#934">ptr</a>, <a href="#934">alloc</a>) })
 <a href=#937 id=937 data-nosnippet>937</a>    }
@@ -2350,11 +2350,11 @@
 <a href=#2350 id=2350 data-nosnippet>2350</a>    }
 <a href=#2351 id=2351 data-nosnippet>2351</a>
 <a href=#2352 id=2352 data-nosnippet>2352</a>    <span class="attr">#[cfg(not(no_global_oom_handling))]
-<a href=#2353 id=2353 data-nosnippet>2353</a>    </span><span class="kw">fn </span>from_box_in(src: <a href="../boxed.rs.html#308-311">Box</a>&lt;T, A&gt;) -&gt; <a href="#265-275">Arc</a>&lt;T, A&gt; {
+<a href=#2353 id=2353 data-nosnippet>2353</a>    </span><span class="kw">fn </span>from_box_in(src: <a href="../boxed.rs.html#307-310">Box</a>&lt;T, A&gt;) -&gt; <a href="#265-275">Arc</a>&lt;T, A&gt; {
 <a href=#2354 id=2354 data-nosnippet>2354</a>        <span class="comment">// ignore-tidy-undocumented-unsafe
 <a href=#2355 id=2355 data-nosnippet>2355</a>        </span><span class="kw">unsafe </span>{
 <a href=#2356 id=2356 data-nosnippet>2356</a>            <span class="kw">let </span>value_size = <a href="https://doc.rust-lang.org/nightly/core/mem/fn.size_of_val.html">size_of_val</a>(<span class="kw-2">&amp;*</span><a href="#2353">src</a>);
-<a href=#2357 id=2357 data-nosnippet>2357</a>            <span class="kw">let </span>ptr = <span class="self">Self</span>::<a href="#2340-2350">allocate_for_ptr_in</a>(<span class="kw-2">&amp;*</span><a href="#2353">src</a>, <a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#2013-2015">allocator</a>(<span class="kw-2">&amp;</span><a href="#2353">src</a>));
+<a href=#2357 id=2357 data-nosnippet>2357</a>            <span class="kw">let </span>ptr = <span class="self">Self</span>::<a href="#2340-2350">allocate_for_ptr_in</a>(<span class="kw-2">&amp;*</span><a href="#2353">src</a>, <a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#2038-2040">allocator</a>(<span class="kw-2">&amp;</span><a href="#2353">src</a>));
 <a href=#2358 id=2358 data-nosnippet>2358</a>
 <a href=#2359 id=2359 data-nosnippet>2359</a>            <span class="comment">// Copy value as bytes
 <a href=#2360 id=2360 data-nosnippet>2360</a>            </span>ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/fn.copy_nonoverlapping.html">copy_nonoverlapping</a>(
@@ -2364,8 +2364,8 @@
 <a href=#2364 id=2364 data-nosnippet>2364</a>            );
 <a href=#2365 id=2365 data-nosnippet>2365</a>
 <a href=#2366 id=2366 data-nosnippet>2366</a>            <span class="comment">// Free the allocation without dropping its contents
-<a href=#2367 id=2367 data-nosnippet>2367</a>            </span><span class="kw">let </span>(bptr, alloc) = <a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#1804-1815">into_raw_with_allocator</a>(<a href="#2353">src</a>);
-<a href=#2368 id=2368 data-nosnippet>2368</a>            <span class="kw">let </span>src = <a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#1688-1691">from_raw_in</a>(<a href="#2367">bptr</a> <span class="kw">as </span><span class="kw-2">*mut </span>mem::<a href="https://doc.rust-lang.org/nightly/core/mem/manually_drop/struct.ManuallyDrop.html">ManuallyDrop</a>&lt;T&gt;, <span class="kw-2">&amp;</span><a href="#2367">alloc</a>);
+<a href=#2367 id=2367 data-nosnippet>2367</a>            </span><span class="kw">let </span>(bptr, alloc) = <a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#1829-1840">into_raw_with_allocator</a>(<a href="#2353">src</a>);
+<a href=#2368 id=2368 data-nosnippet>2368</a>            <span class="kw">let </span>src = <a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#1713-1716">from_raw_in</a>(<a href="#2367">bptr</a> <span class="kw">as </span><span class="kw-2">*mut </span>mem::<a href="https://doc.rust-lang.org/nightly/core/mem/manually_drop/struct.ManuallyDrop.html">ManuallyDrop</a>&lt;T&gt;, <span class="kw-2">&amp;</span><a href="#2367">alloc</a>);
 <a href=#2369 id=2369 data-nosnippet>2369</a>            <a href="https://doc.rust-lang.org/nightly/core/mem/fn.drop.html">drop</a>(<a href="#2368">src</a>);
 <a href=#2370 id=2370 data-nosnippet>2370</a>
 <a href=#2371 id=2371 data-nosnippet>2371</a>            <span class="self">Self</span>::<a href="#324-327">from_ptr_in</a>(<a href="#2357">ptr</a>, <a href="#2367">alloc</a>)
@@ -3921,8 +3921,8 @@
 <a href=#3921 id=3921 data-nosnippet>3921</a>    </span><span class="kw">fn </span>default() -&gt; <a href="#265-275">Arc</a>&lt;T&gt; {
 <a href=#3922 id=3922 data-nosnippet>3922</a>        <span class="comment">// ignore-tidy-undocumented-unsafe
 <a href=#3923 id=3923 data-nosnippet>3923</a>        </span><span class="kw">unsafe </span>{
-<a href=#3924 id=3924 data-nosnippet>3924</a>            <span class="self">Self</span>::<a href="#299-302">from_inner</a>(<a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#1620-1627">into_non_null</a>(<a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#1334-1340">write</a>(
-<a href=#3925 id=3925 data-nosnippet>3925</a>                <a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#396-403">new_uninit</a>(),
+<a href=#3924 id=3924 data-nosnippet>3924</a>            <span class="self">Self</span>::<a href="#299-302">from_inner</a>(<a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#1645-1652">into_non_null</a>(<a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#1359-1365">write</a>(
+<a href=#3925 id=3925 data-nosnippet>3925</a>                <a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#395-402">new_uninit</a>(),
 <a href=#3926 id=3926 data-nosnippet>3926</a>                <a href="#394-407">ArcInner</a> {
 <a href=#3927 id=3927 data-nosnippet>3927</a>                    strong: atomic::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/type.AtomicUsize.html">AtomicUsize</a>::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/struct.Atomic.html#method.new">new</a>(<span class="number">1</span>),
 <a href=#3928 id=3928 data-nosnippet>3928</a>                    weak: atomic::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/type.AtomicUsize.html">AtomicUsize</a>::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/struct.Atomic.html#method.new">new</a>(<span class="number">1</span>),
@@ -4183,7 +4183,7 @@
 <a href=#4183 id=4183 data-nosnippet>4183</a>
 <a href=#4184 id=4184 data-nosnippet>4184</a><span class="attr">#[cfg(not(no_global_oom_handling))]
 <a href=#4185 id=4185 data-nosnippet>4185</a>#[stable(feature = <span class="string">"shared_from_slice"</span>, since = <span class="string">"1.21.0"</span>)]
-<a href=#4186 id=4186 data-nosnippet>4186</a></span><span class="kw">impl</span>&lt;T: <span class="question-mark">?</span><a href="https://doc.rust-lang.org/nightly/core/marker/trait.Sized.html">Sized</a>, A: <a href="../../../alloc/alloc/trait.AllocatorNightly.html">AllocatorNightly</a>&gt; <a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html">From</a>&lt;<a href="../boxed.rs.html#308-311">Box</a>&lt;T, A&gt;&gt; <span class="kw">for </span><a href="#265-275">Arc</a>&lt;T, A&gt; {
+<a href=#4186 id=4186 data-nosnippet>4186</a></span><span class="kw">impl</span>&lt;T: <span class="question-mark">?</span><a href="https://doc.rust-lang.org/nightly/core/marker/trait.Sized.html">Sized</a>, A: <a href="../../../alloc/alloc/trait.AllocatorNightly.html">AllocatorNightly</a>&gt; <a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html">From</a>&lt;<a href="../boxed.rs.html#307-310">Box</a>&lt;T, A&gt;&gt; <span class="kw">for </span><a href="#265-275">Arc</a>&lt;T, A&gt; {
 <a href=#4187 id=4187 data-nosnippet>4187</a>    <span class="doccomment">/// Move a boxed object to a new, reference-counted allocation.
 <a href=#4188 id=4188 data-nosnippet>4188</a>    ///
 <a href=#4189 id=4189 data-nosnippet>4189</a>    /// # Example
@@ -4195,7 +4195,7 @@
 <a href=#4195 id=4195 data-nosnippet>4195</a>    /// assert_eq!("eggplant", &amp;shared[..]);
 <a href=#4196 id=4196 data-nosnippet>4196</a>    /// ```
 <a href=#4197 id=4197 data-nosnippet>4197</a>    </span><span class="attr">#[inline]
-<a href=#4198 id=4198 data-nosnippet>4198</a>    </span><span class="kw">fn </span>from(v: <a href="../boxed.rs.html#308-311">Box</a>&lt;T, A&gt;) -&gt; <a href="#265-275">Arc</a>&lt;T, A&gt; {
+<a href=#4198 id=4198 data-nosnippet>4198</a>    </span><span class="kw">fn </span>from(v: <a href="../boxed.rs.html#307-310">Box</a>&lt;T, A&gt;) -&gt; <a href="#265-275">Arc</a>&lt;T, A&gt; {
 <a href=#4199 id=4199 data-nosnippet>4199</a>        <a href="#265-275">Arc</a>::<a href="#2353-2373">from_box_in</a>(<a href="#4198">v</a>)
 <a href=#4200 id=4200 data-nosnippet>4200</a>    }
 <a href=#4201 id=4201 data-nosnippet>4201</a>}
@@ -4824,7 +4824,7 @@
 <a href=#4824 id=4824 data-nosnippet>4824</a>    </span><span class="comment">// #[unstable(feature = "allocator_api", issue = "163177")]
 <a href=#4825 id=4825 data-nosnippet>4825</a>    </span><span class="attr">#[must_use]
 <a href=#4826 id=4826 data-nosnippet>4826</a>    </span><span class="kw">pub fn </span>new_in(data: T, alloc: A) -&gt; <span class="self">Self </span>{
-<a href=#4827 id=4827 data-nosnippet>4827</a>        <span class="kw">let </span>(ptr, alloc) = <a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#1867-1871">into_non_null_with_allocator</a>(<a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#533-538">new_in</a>(
+<a href=#4827 id=4827 data-nosnippet>4827</a>        <span class="kw">let </span>(ptr, alloc) = <a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#1892-1896">into_non_null_with_allocator</a>(<a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#532-537">new_in</a>(
 <a href=#4828 id=4828 data-nosnippet>4828</a>            <a href="#394-407">ArcInner</a> {
 <a href=#4829 id=4829 data-nosnippet>4829</a>                strong: atomic::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/type.AtomicUsize.html">AtomicUsize</a>::<a href="https://doc.rust-lang.org/nightly/core/sync/atomic/struct.Atomic.html#method.new">new</a>(<span class="number">0</span>),
 <a href=#4830 id=4830 data-nosnippet>4830</a>                <span class="comment">// keep one weak reference so if all the weak pointers that are created are dropped
@@ -4842,7 +4842,7 @@
 <a href=#4842 id=4842 data-nosnippet>4842</a>    </span><span class="attr">#[unstable(feature = <span class="string">"unique_rc_arc"</span>, issue = <span class="string">"112566"</span>)]
 <a href=#4843 id=4843 data-nosnippet>4843</a>    </span><span class="comment">// #[unstable(feature = "allocator_api", issue = "163177")]
 <a href=#4844 id=4844 data-nosnippet>4844</a>    </span><span class="kw">pub fn </span>try_new_in(data: T, alloc: A) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html">Result</a>&lt;<span class="self">Self</span>, <a href="../../../alloc/alloc/struct.AllocError.html">AllocError</a>&gt; {
-<a href=#4845 id=4845 data-nosnippet>4845</a>        <span class="kw">let </span>(ptr, alloc) = <a href="../boxed.rs.html#308-311">Box</a>::<a href="../boxed.rs.html#1867-1871">into_non_null_with_allocator</a>(Box::try_new_in(
+<a href=#4845 id=4845 data-nosnippet>4845</a>        <span class="kw">let </span>(ptr, alloc) = <a href="../boxed.rs.html#307-310">Box</a>::<a href="../boxed.rs.html#1892-1896">into_non_null_with_allocator</a>(Box::try_new_in(
 <a href=#4846 id=4846 data-nosnippet>4846</a>            ArcInner {
 <a href=#4847 id=4847 data-nosnippet>4847</a>                strong: atomic::AtomicUsize::new(<span class="number">0</span>),
 <a href=#4848 id=4848 data-nosnippet>4848</a>                <span class="comment">// keep one weak reference so if all the weak pointers that are created are dropped
