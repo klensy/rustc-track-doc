@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"macro":[["view_projection",1],["view_type",1]]};
