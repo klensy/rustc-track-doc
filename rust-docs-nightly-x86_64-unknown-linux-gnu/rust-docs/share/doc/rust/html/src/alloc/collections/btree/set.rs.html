@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `/rustc/f80689d74e29de2854c17080202a458e0a690646/library/alloc/src/collections/btree/set.rs`."><title>set.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="alloc" data-themes="" data-resource-suffix="1.103.0" data-rustdoc-version="1.103.0-nightly (f80689d74 2026-12-18)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../src-files1.103.0.js"></script><script defer src="../../../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">alloc/collections/btree/</div>set.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-4"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="kw">use </span><a href="../../../../alloc/borrow/trait.Borrow.html">core::borrow::Borrow</a>;
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `/rustc/1e69bab43cb8b77ced5a2ef44759136a3b084c0d/library/alloc/src/collections/btree/set.rs`."><title>set.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="alloc" data-themes="" data-resource-suffix="1.103.0" data-rustdoc-version="1.103.0-nightly (1e69bab43 2026-12-19)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../src-files1.103.0.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">alloc/collections/btree/</div>set.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-4"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="kw">use </span><a href="../../../../alloc/borrow/trait.Borrow.html">core::borrow::Borrow</a>;
 <a href=#2 id=2 data-nosnippet>2</a><span class="kw">use </span>core::cmp::Ordering::{<a class="self" href="https://doc.rust-lang.org/nightly/core/cmp/enum.Ordering.html">self</a>, <a href="https://doc.rust-lang.org/nightly/core/cmp/enum.Ordering.html#variant.Equal">Equal</a>, <a href="https://doc.rust-lang.org/nightly/core/cmp/enum.Ordering.html#variant.Greater">Greater</a>, <a href="https://doc.rust-lang.org/nightly/core/cmp/enum.Ordering.html#variant.Less">Less</a>};
 <a href=#3 id=3 data-nosnippet>3</a><span class="kw">use </span>core::cmp::{<a href="https://doc.rust-lang.org/nightly/core/cmp/fn.max.html">max</a>, <a href="https://doc.rust-lang.org/nightly/core/cmp/fn.min.html">min</a>};
 <a href=#4 id=4 data-nosnippet>4</a><span class="kw">use </span>core::fmt::{<a class="self" href="https://doc.rust-lang.org/nightly/core/fmt/index.html">self</a>, <a href="../../../../alloc/fmt/derive.Debug.html">Debug</a>};
@@ -7,7 +7,7 @@
 <a href=#7 id=7 data-nosnippet>7</a><span class="kw">use </span><a href="https://doc.rust-lang.org/nightly/core/mem/manually_drop/struct.ManuallyDrop.html">core::mem::ManuallyDrop</a>;
 <a href=#8 id=8 data-nosnippet>8</a><span class="kw">use </span>core::ops::{<a href="https://doc.rust-lang.org/nightly/core/ops/bit/trait.BitAnd.html">BitAnd</a>, <a href="https://doc.rust-lang.org/nightly/core/ops/bit/trait.BitOr.html">BitOr</a>, <a href="https://doc.rust-lang.org/nightly/core/ops/bit/trait.BitXor.html">BitXor</a>, <a href="https://doc.rust-lang.org/nightly/core/ops/range/enum.Bound.html">Bound</a>, <a href="https://doc.rust-lang.org/nightly/core/ops/range/trait.RangeBounds.html">RangeBounds</a>, <a href="https://doc.rust-lang.org/nightly/core/ops/arith/trait.Sub.html">Sub</a>};
 <a href=#9 id=9 data-nosnippet>9</a>
-<a href=#10 id=10 data-nosnippet>10</a><span class="kw">use </span><span class="kw">super</span>::map::{<a class="self" href="mod.rs.html#5">self</a>, <a href="map.rs.html#189-203">BTreeMap</a>, <a href="map.rs.html#503-505">Keys</a>};
+<a href=#10 id=10 data-nosnippet>10</a><span class="kw">use </span><span class="kw">super</span>::map::{<a class="self" href="mod.rs.html#5">self</a>, <a href="map.rs.html#189-203">BTreeMap</a>, <a href="map.rs.html#506-508">Keys</a>};
 <a href=#11 id=11 data-nosnippet>11</a><span class="kw">use </span><a href="merge_iter.rs.html#7-11"><span class="kw">super</span>::merge_iter::MergeIterInner</a>;
 <a href=#12 id=12 data-nosnippet>12</a><span class="kw">use </span><a href="set_val.rs.html#6"><span class="kw">super</span>::set_val::SetValZST</a>;
 <a href=#13 id=13 data-nosnippet>13</a><span class="kw">use </span><span class="kw">crate</span>::alloc::{<a href="../../../../alloc/alloc/trait.AllocatorClone.html">AllocatorClone</a>, <a href="../../alloc.rs.html#86">Global</a>};
@@ -133,7 +133,7 @@
 <a href=#133 id=133 data-nosnippet>133</a></span><span class="attr">#[must_use = <span class="string">"iterators are lazy and do nothing unless consumed"</span>]
 <a href=#134 id=134 data-nosnippet>134</a>#[stable(feature = <span class="string">"rust1"</span>, since = <span class="string">"1.0.0"</span>)]
 <a href=#135 id=135 data-nosnippet>135</a></span><span class="kw">pub struct </span><a href="../../../../alloc/collections/btree_set/struct.Iter.html">Iter</a>&lt;<span class="lifetime">'a</span>, T: <span class="lifetime">'a</span>&gt; {
-<a href=#136 id=136 data-nosnippet>136</a>    iter: <a href="map.rs.html#503-505">Keys</a>&lt;<span class="lifetime">'a</span>, T, <a href="set_val.rs.html#6">SetValZST</a>&gt;,
+<a href=#136 id=136 data-nosnippet>136</a>    iter: <a href="map.rs.html#506-508">Keys</a>&lt;<span class="lifetime">'a</span>, T, <a href="set_val.rs.html#6">SetValZST</a>&gt;,
 <a href=#137 id=137 data-nosnippet>137</a>}
 <a href=#138 id=138 data-nosnippet>138</a>
 <a href=#139 id=139 data-nosnippet>139</a><span class="attr">#[stable(feature = <span class="string">"collection_debug"</span>, since = <span class="string">"1.17.0"</span>)]
@@ -155,7 +155,7 @@
 <a href=#155 id=155 data-nosnippet>155</a>    T,
 <a href=#156 id=156 data-nosnippet>156</a>    <span class="attr">#[unstable(feature = <span class="string">"allocator_ext"</span>, issue = <span class="string">"163177"</span>, implied_by = <span class="string">"allocator_api"</span>)] </span>A: <a href="../../../../alloc/alloc/trait.AllocatorClone.html">AllocatorClone</a> = <a href="../../alloc.rs.html#86">Global</a>,
 <a href=#157 id=157 data-nosnippet>157</a>&gt; {
-<a href=#158 id=158 data-nosnippet>158</a>    iter: <span class="kw">super</span>::map::<a href="map.rs.html#452-461">IntoIter</a>&lt;T, <a href="set_val.rs.html#6">SetValZST</a>, A&gt;,
+<a href=#158 id=158 data-nosnippet>158</a>    iter: <span class="kw">super</span>::map::<a href="map.rs.html#455-464">IntoIter</a>&lt;T, <a href="set_val.rs.html#6">SetValZST</a>, A&gt;,
 <a href=#159 id=159 data-nosnippet>159</a>}
 <a href=#160 id=160 data-nosnippet>160</a>
 <a href=#161 id=161 data-nosnippet>161</a><span class="doccomment">/// An iterator over a sub-range of items in a `BTreeSet`.
@@ -168,7 +168,7 @@
 <a href=#168 id=168 data-nosnippet>168</a>#[derive(<a href="../../../../alloc/fmt/derive.Debug.html">Debug</a>)]
 <a href=#169 id=169 data-nosnippet>169</a>#[stable(feature = <span class="string">"btree_range"</span>, since = <span class="string">"1.17.0"</span>)]
 <a href=#170 id=170 data-nosnippet>170</a></span><span class="kw">pub struct </span><a href="../../../../alloc/collections/btree_set/struct.Range.html">Range</a>&lt;<span class="lifetime">'a</span>, T: <span class="lifetime">'a</span>&gt; {
-<a href=#171 id=171 data-nosnippet>171</a>    iter: <span class="kw">super</span>::map::<a href="map.rs.html#606-608">Range</a>&lt;<span class="lifetime">'a</span>, T, <a href="set_val.rs.html#6">SetValZST</a>&gt;,
+<a href=#171 id=171 data-nosnippet>171</a>    iter: <span class="kw">super</span>::map::<a href="map.rs.html#609-611">Range</a>&lt;<span class="lifetime">'a</span>, T, <a href="set_val.rs.html#6">SetValZST</a>&gt;,
 <a href=#172 id=172 data-nosnippet>172</a>}
 <a href=#173 id=173 data-nosnippet>173</a>
 <a href=#174 id=174 data-nosnippet>174</a><span class="doccomment">/// A lazy iterator producing elements in the difference of `BTreeSet`s.
@@ -342,7 +342,7 @@
 <a href=#342 id=342 data-nosnippet>342</a>    #[rustc_const_stable(feature = <span class="string">"const_btree_new"</span>, since = <span class="string">"1.66.0"</span>)]
 <a href=#343 id=343 data-nosnippet>343</a>    #[must_use]
 <a href=#344 id=344 data-nosnippet>344</a>    </span><span class="kw">pub const fn </span>new() -&gt; <a href="#78-83">BTreeSet</a>&lt;T&gt; {
-<a href=#345 id=345 data-nosnippet>345</a>        <a href="#78-83">BTreeSet</a> { map: <a href="map.rs.html#189-203">BTreeMap</a>::<a href="map.rs.html#659-661">new</a>() }
+<a href=#345 id=345 data-nosnippet>345</a>        <a href="#78-83">BTreeSet</a> { map: <a href="map.rs.html#189-203">BTreeMap</a>::<a href="map.rs.html#662-664">new</a>() }
 <a href=#346 id=346 data-nosnippet>346</a>    }
 <a href=#347 id=347 data-nosnippet>347</a>}
 <a href=#348 id=348 data-nosnippet>348</a>
@@ -363,14 +363,14 @@
 <a href=#363 id=363 data-nosnippet>363</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btreemap_alloc"</span>, issue = <span class="string">"163177"</span>)]
 <a href=#364 id=364 data-nosnippet>364</a>    #[must_use]
 <a href=#365 id=365 data-nosnippet>365</a>    </span><span class="kw">pub const fn </span>new_in(alloc: A) -&gt; <a href="#78-83">BTreeSet</a>&lt;T, A&gt; {
-<a href=#366 id=366 data-nosnippet>366</a>        <a href="#78-83">BTreeSet</a> { map: <a href="map.rs.html#189-203">BTreeMap</a>::<a href="map.rs.html#702-704">new_in</a>(<a href="#365">alloc</a>) }
+<a href=#366 id=366 data-nosnippet>366</a>        <a href="#78-83">BTreeSet</a> { map: <a href="map.rs.html#189-203">BTreeMap</a>::<a href="map.rs.html#705-707">new_in</a>(<a href="#365">alloc</a>) }
 <a href=#367 id=367 data-nosnippet>367</a>    }
 <a href=#368 id=368 data-nosnippet>368</a>
 <a href=#369 id=369 data-nosnippet>369</a>    <span class="doccomment">/// Returns a reference to the underlying allocator.
 <a href=#370 id=370 data-nosnippet>370</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btreemap_alloc"</span>, issue = <span class="string">"163177"</span>)]
 <a href=#371 id=371 data-nosnippet>371</a>    #[inline]
 <a href=#372 id=372 data-nosnippet>372</a>    </span><span class="kw">pub fn </span>allocator(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span>A {
-<a href=#373 id=373 data-nosnippet>373</a>        <a class="self" href="#372">self</a>.map.<a href="map.rs.html#709-711">allocator</a>()
+<a href=#373 id=373 data-nosnippet>373</a>        <a class="self" href="#372">self</a>.map.<a href="map.rs.html#712-714">allocator</a>()
 <a href=#374 id=374 data-nosnippet>374</a>    }
 <a href=#375 id=375 data-nosnippet>375</a>
 <a href=#376 id=376 data-nosnippet>376</a>    <span class="doccomment">/// Constructs a double-ended iterator over a sub-range of elements in the set.
@@ -407,7 +407,7 @@
 <a href=#407 id=407 data-nosnippet>407</a>        T: <a href="../../../../alloc/borrow/trait.Borrow.html">Borrow</a>&lt;K&gt; + <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#408 id=408 data-nosnippet>408</a>        R: <a href="https://doc.rust-lang.org/nightly/core/ops/range/trait.RangeBounds.html">RangeBounds</a>&lt;K&gt;,
 <a href=#409 id=409 data-nosnippet>409</a>    {
-<a href=#410 id=410 data-nosnippet>410</a>        <a href="#170-172">Range</a> { iter: <a class="self" href="#404">self</a>.map.<a href="map.rs.html#1446-1458">range</a>(<a href="#404">range</a>) }
+<a href=#410 id=410 data-nosnippet>410</a>        <a href="#170-172">Range</a> { iter: <a class="self" href="#404">self</a>.map.<a href="map.rs.html#1449-1461">range</a>(<a href="#404">range</a>) }
 <a href=#411 id=411 data-nosnippet>411</a>    }
 <a href=#412 id=412 data-nosnippet>412</a>
 <a href=#413 id=413 data-nosnippet>413</a>    <span class="doccomment">/// Visits the elements representing the difference,
@@ -590,7 +590,7 @@
 <a href=#590 id=590 data-nosnippet>590</a>    <span class="kw">where
 <a href=#591 id=591 data-nosnippet>591</a>        </span>A: <a href="https://doc.rust-lang.org/nightly/core/clone/trait.Clone.html">Clone</a>,
 <a href=#592 id=592 data-nosnippet>592</a>    {
-<a href=#593 id=593 data-nosnippet>593</a>        <a class="self" href="#589">self</a>.map.<a href="map.rs.html#678-686">clear</a>()
+<a href=#593 id=593 data-nosnippet>593</a>        <a class="self" href="#589">self</a>.map.<a href="map.rs.html#681-689">clear</a>()
 <a href=#594 id=594 data-nosnippet>594</a>    }
 <a href=#595 id=595 data-nosnippet>595</a>
 <a href=#596 id=596 data-nosnippet>596</a>    <span class="doccomment">/// Returns `true` if the set contains an element equal to the value.
@@ -614,7 +614,7 @@
 <a href=#614 id=614 data-nosnippet>614</a>        </span>T: <a href="../../../../alloc/borrow/trait.Borrow.html">Borrow</a>&lt;Q&gt; + <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#615 id=615 data-nosnippet>615</a>        Q: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#616 id=616 data-nosnippet>616</a>    {
-<a href=#617 id=617 data-nosnippet>617</a>        <a class="self" href="#612">self</a>.map.<a href="map.rs.html#993-999">contains_key</a>(<a href="#612">value</a>)
+<a href=#617 id=617 data-nosnippet>617</a>        <a class="self" href="#612">self</a>.map.<a href="map.rs.html#996-1002">contains_key</a>(<a href="#612">value</a>)
 <a href=#618 id=618 data-nosnippet>618</a>    }
 <a href=#619 id=619 data-nosnippet>619</a>
 <a href=#620 id=620 data-nosnippet>620</a>    <span class="doccomment">/// Returns a reference to the element in the set, if any, that is equal to
@@ -639,7 +639,7 @@
 <a href=#639 id=639 data-nosnippet>639</a>        </span>T: <a href="../../../../alloc/borrow/trait.Borrow.html">Borrow</a>&lt;Q&gt; + <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#640 id=640 data-nosnippet>640</a>        Q: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#641 id=641 data-nosnippet>641</a>    {
-<a href=#642 id=642 data-nosnippet>642</a>        <a class="self" href="#637">self</a>.map.<a href="map.rs.html#797-807">get_key_value</a>(<a href="#637">value</a>).<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#642">k</a>)
+<a href=#642 id=642 data-nosnippet>642</a>        <a class="self" href="#637">self</a>.map.<a href="map.rs.html#800-810">get_key_value</a>(<a href="#637">value</a>).<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#642">k</a>)
 <a href=#643 id=643 data-nosnippet>643</a>    }
 <a href=#644 id=644 data-nosnippet>644</a>
 <a href=#645 id=645 data-nosnippet>645</a>    <span class="doccomment">/// Returns `true` if `self` has no elements in common with `other`.
@@ -799,7 +799,7 @@
 <a href=#799 id=799 data-nosnippet>799</a>    <span class="kw">where
 <a href=#800 id=800 data-nosnippet>800</a>        </span>T: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#801 id=801 data-nosnippet>801</a>    {
-<a href=#802 id=802 data-nosnippet>802</a>        <a class="self" href="#798">self</a>.map.<a href="map.rs.html#824-830">first_key_value</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#802">k</a>)
+<a href=#802 id=802 data-nosnippet>802</a>        <a class="self" href="#798">self</a>.map.<a href="map.rs.html#827-833">first_key_value</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#802">k</a>)
 <a href=#803 id=803 data-nosnippet>803</a>    }
 <a href=#804 id=804 data-nosnippet>804</a>
 <a href=#805 id=805 data-nosnippet>805</a>    <span class="doccomment">/// Returns a reference to the last element in the set, if any.
@@ -826,7 +826,7 @@
 <a href=#826 id=826 data-nosnippet>826</a>    <span class="kw">where
 <a href=#827 id=827 data-nosnippet>827</a>        </span>T: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#828 id=828 data-nosnippet>828</a>    {
-<a href=#829 id=829 data-nosnippet>829</a>        <a class="self" href="#825">self</a>.map.<a href="map.rs.html#907-913">last_key_value</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#829">k</a>)
+<a href=#829 id=829 data-nosnippet>829</a>        <a class="self" href="#825">self</a>.map.<a href="map.rs.html#910-916">last_key_value</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#829">k</a>)
 <a href=#830 id=830 data-nosnippet>830</a>    }
 <a href=#831 id=831 data-nosnippet>831</a>
 <a href=#832 id=832 data-nosnippet>832</a>    <span class="doccomment">/// Removes the first element from the set and returns it, if any.
@@ -850,7 +850,7 @@
 <a href=#850 id=850 data-nosnippet>850</a>    <span class="kw">where
 <a href=#851 id=851 data-nosnippet>851</a>        </span>T: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#852 id=852 data-nosnippet>852</a>    {
-<a href=#853 id=853 data-nosnippet>853</a>        <a class="self" href="#849">self</a>.map.<a href="map.rs.html#886-891">pop_first</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|kv| <a href="#853">kv</a>.<span class="number">0</span>)
+<a href=#853 id=853 data-nosnippet>853</a>        <a class="self" href="#849">self</a>.map.<a href="map.rs.html#889-894">pop_first</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|kv| <a href="#853">kv</a>.<span class="number">0</span>)
 <a href=#854 id=854 data-nosnippet>854</a>    }
 <a href=#855 id=855 data-nosnippet>855</a>
 <a href=#856 id=856 data-nosnippet>856</a>    <span class="doccomment">/// Removes the last element from the set and returns it, if any.
@@ -874,7 +874,7 @@
 <a href=#874 id=874 data-nosnippet>874</a>    <span class="kw">where
 <a href=#875 id=875 data-nosnippet>875</a>        </span>T: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#876 id=876 data-nosnippet>876</a>    {
-<a href=#877 id=877 data-nosnippet>877</a>        <a class="self" href="#873">self</a>.map.<a href="map.rs.html#969-974">pop_last</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|kv| <a href="#877">kv</a>.<span class="number">0</span>)
+<a href=#877 id=877 data-nosnippet>877</a>        <a class="self" href="#873">self</a>.map.<a href="map.rs.html#972-977">pop_last</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|kv| <a href="#877">kv</a>.<span class="number">0</span>)
 <a href=#878 id=878 data-nosnippet>878</a>    }
 <a href=#879 id=879 data-nosnippet>879</a>
 <a href=#880 id=880 data-nosnippet>880</a>    <span class="doccomment">/// Adds a value to the set.
@@ -907,7 +907,7 @@
 <a href=#907 id=907 data-nosnippet>907</a>    <span class="kw">where
 <a href=#908 id=908 data-nosnippet>908</a>        </span>T: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#909 id=909 data-nosnippet>909</a>    {
-<a href=#910 id=910 data-nosnippet>910</a>        <a class="self" href="#906">self</a>.map.<a href="map.rs.html#1059-1070">insert</a>(<a href="#906">value</a>, <a href="set_val.rs.html#6">SetValZST</a>).<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.is_none">is_none</a>()
+<a href=#910 id=910 data-nosnippet>910</a>        <a class="self" href="#906">self</a>.map.<a href="map.rs.html#1062-1073">insert</a>(<a href="#906">value</a>, <a href="set_val.rs.html#6">SetValZST</a>).<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.is_none">is_none</a>()
 <a href=#911 id=911 data-nosnippet>911</a>    }
 <a href=#912 id=912 data-nosnippet>912</a>
 <a href=#913 id=913 data-nosnippet>913</a>    <span class="doccomment">/// Adds a value to the set, replacing the existing element, if any, that is
@@ -931,7 +931,7 @@
 <a href=#931 id=931 data-nosnippet>931</a>    <span class="kw">where
 <a href=#932 id=932 data-nosnippet>932</a>        </span>T: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#933 id=933 data-nosnippet>933</a>    {
-<a href=#934 id=934 data-nosnippet>934</a>        <a class="self" href="#930">self</a>.map.<a href="map.rs.html#321-342">replace</a>(<a href="#930">value</a>)
+<a href=#934 id=934 data-nosnippet>934</a>        <a class="self" href="#930">self</a>.map.<a href="map.rs.html#324-345">replace</a>(<a href="#930">value</a>)
 <a href=#935 id=935 data-nosnippet>935</a>    }
 <a href=#936 id=936 data-nosnippet>936</a>
 <a href=#937 id=937 data-nosnippet>937</a>    <span class="doccomment">/// Inserts the given `value` into the set if it is not present, then
@@ -956,7 +956,7 @@
 <a href=#956 id=956 data-nosnippet>956</a>    <span class="kw">where
 <a href=#957 id=957 data-nosnippet>957</a>        </span>T: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#958 id=958 data-nosnippet>958</a>    {
-<a href=#959 id=959 data-nosnippet>959</a>        <a class="self" href="#955">self</a>.map.<a href="map.rs.html#1520-1549">entry</a>(<a href="#955">value</a>).<a href="map/entry.rs.html#338-346">insert_entry</a>(<a href="set_val.rs.html#6">SetValZST</a>).<a href="map/entry.rs.html#502-504">into_key</a>()
+<a href=#959 id=959 data-nosnippet>959</a>        <a class="self" href="#955">self</a>.map.<a href="map.rs.html#1523-1552">entry</a>(<a href="#955">value</a>).<a href="map/entry.rs.html#338-346">insert_entry</a>(<a href="set_val.rs.html#6">SetValZST</a>).<a href="map/entry.rs.html#502-504">into_key</a>()
 <a href=#960 id=960 data-nosnippet>960</a>    }
 <a href=#961 id=961 data-nosnippet>961</a>
 <a href=#962 id=962 data-nosnippet>962</a>    <span class="doccomment">/// Inserts a value computed from `f` into the set if the given `value` is
@@ -987,7 +987,7 @@
 <a href=#987 id=987 data-nosnippet>987</a>        Q: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#988 id=988 data-nosnippet>988</a>        F: <a href="https://doc.rust-lang.org/nightly/core/ops/function/trait.FnOnce.html">FnOnce</a>(<span class="kw-2">&amp;</span>Q) -&gt; T,
 <a href=#989 id=989 data-nosnippet>989</a>    {
-<a href=#990 id=990 data-nosnippet>990</a>        <a class="self" href="#984">self</a>.map.<a href="map.rs.html#344-369">get_or_insert_with</a>(<a href="#984">value</a>, <a href="#984">f</a>)
+<a href=#990 id=990 data-nosnippet>990</a>        <a class="self" href="#984">self</a>.map.<a href="map.rs.html#347-372">get_or_insert_with</a>(<a href="#984">value</a>, <a href="#984">f</a>)
 <a href=#991 id=991 data-nosnippet>991</a>    }
 <a href=#992 id=992 data-nosnippet>992</a>
 <a href=#993 id=993 data-nosnippet>993</a>    <span class="doccomment">/// Gets the given value's corresponding entry in the set for in-place manipulation.
@@ -1031,7 +1031,7 @@
 <a href=#1031 id=1031 data-nosnippet>1031</a>    <span class="kw">where
 <a href=#1032 id=1032 data-nosnippet>1032</a>        </span>T: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#1033 id=1033 data-nosnippet>1033</a>    {
-<a href=#1034 id=1034 data-nosnippet>1034</a>        <span class="kw">match </span><a class="self" href="#1030">self</a>.map.<a href="map.rs.html#1520-1549">entry</a>(<a href="#1030">value</a>) {
+<a href=#1034 id=1034 data-nosnippet>1034</a>        <span class="kw">match </span><a class="self" href="#1030">self</a>.map.<a href="map.rs.html#1523-1552">entry</a>(<a href="#1030">value</a>) {
 <a href=#1035 id=1035 data-nosnippet>1035</a>            map::Entry::<a href="map/entry.rs.html#31">Occupied</a>(entry) =&gt; Entry::<a href="set/entry.rs.html#64">Occupied</a>(<a href="set/entry.rs.html#133-139">OccupiedEntry</a> { inner: <a href="#1035">entry</a> }),
 <a href=#1036 id=1036 data-nosnippet>1036</a>            map::Entry::<a href="map/entry.rs.html#27">Vacant</a>(entry) =&gt; Entry::<a href="set/entry.rs.html#83">Vacant</a>(<a href="set/entry.rs.html#175-181">VacantEntry</a> { inner: <a href="#1036">entry</a> }),
 <a href=#1037 id=1037 data-nosnippet>1037</a>        }
@@ -1061,7 +1061,7 @@
 <a href=#1061 id=1061 data-nosnippet>1061</a>        </span>T: <a href="../../../../alloc/borrow/trait.Borrow.html">Borrow</a>&lt;Q&gt; + <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#1062 id=1062 data-nosnippet>1062</a>        Q: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#1063 id=1063 data-nosnippet>1063</a>    {
-<a href=#1064 id=1064 data-nosnippet>1064</a>        <a class="self" href="#1059">self</a>.map.<a href="map.rs.html#1143-1149">remove</a>(<a href="#1059">value</a>).<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.is_some">is_some</a>()
+<a href=#1064 id=1064 data-nosnippet>1064</a>        <a class="self" href="#1059">self</a>.map.<a href="map.rs.html#1146-1152">remove</a>(<a href="#1059">value</a>).<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.is_some">is_some</a>()
 <a href=#1065 id=1065 data-nosnippet>1065</a>    }
 <a href=#1066 id=1066 data-nosnippet>1066</a>
 <a href=#1067 id=1067 data-nosnippet>1067</a>    <span class="doccomment">/// Removes and returns the element in the set, if any, that is equal to
@@ -1086,7 +1086,7 @@
 <a href=#1086 id=1086 data-nosnippet>1086</a>        </span>T: <a href="../../../../alloc/borrow/trait.Borrow.html">Borrow</a>&lt;Q&gt; + <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#1087 id=1087 data-nosnippet>1087</a>        Q: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#1088 id=1088 data-nosnippet>1088</a>    {
-<a href=#1089 id=1089 data-nosnippet>1089</a>        <a class="self" href="#1084">self</a>.map.<a href="map.rs.html#1168-1187">remove_entry</a>(<a href="#1084">value</a>).<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#1089">k</a>)
+<a href=#1089 id=1089 data-nosnippet>1089</a>        <a class="self" href="#1084">self</a>.map.<a href="map.rs.html#1171-1190">remove_entry</a>(<a href="#1084">value</a>).<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#1089">k</a>)
 <a href=#1090 id=1090 data-nosnippet>1090</a>    }
 <a href=#1091 id=1091 data-nosnippet>1091</a>
 <a href=#1092 id=1092 data-nosnippet>1092</a>    <span class="doccomment">/// Retains only the elements specified by the predicate.
@@ -1150,7 +1150,7 @@
 <a href=#1150 id=1150 data-nosnippet>1150</a>        </span>T: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#1151 id=1151 data-nosnippet>1151</a>        A: <a href="https://doc.rust-lang.org/nightly/core/clone/trait.Clone.html">Clone</a>,
 <a href=#1152 id=1152 data-nosnippet>1152</a>    {
-<a href=#1153 id=1153 data-nosnippet>1153</a>        <a class="self" href="#1148">self</a>.map.<a href="map.rs.html#1253-1260">append</a>(<span class="kw-2">&amp;mut </span><a href="#1148">other</a>.map);
+<a href=#1153 id=1153 data-nosnippet>1153</a>        <a class="self" href="#1148">self</a>.map.<a href="map.rs.html#1256-1263">append</a>(<span class="kw-2">&amp;mut </span><a href="#1148">other</a>.map);
 <a href=#1154 id=1154 data-nosnippet>1154</a>    }
 <a href=#1155 id=1155 data-nosnippet>1155</a>
 <a href=#1156 id=1156 data-nosnippet>1156</a>    <span class="doccomment">/// Splits the collection into two at the value. Returns a new collection
@@ -1188,7 +1188,7 @@
 <a href=#1188 id=1188 data-nosnippet>1188</a>        </span>T: <a href="../../../../alloc/borrow/trait.Borrow.html">Borrow</a>&lt;Q&gt; + <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#1189 id=1189 data-nosnippet>1189</a>        A: <a href="https://doc.rust-lang.org/nightly/core/clone/trait.Clone.html">Clone</a>,
 <a href=#1190 id=1190 data-nosnippet>1190</a>    {
-<a href=#1191 id=1191 data-nosnippet>1191</a>        <a href="#78-83">BTreeSet</a> { map: <a class="self" href="#1186">self</a>.map.<a href="map.rs.html#1580-1603">split_off</a>(<a href="#1186">value</a>) }
+<a href=#1191 id=1191 data-nosnippet>1191</a>        <a href="#78-83">BTreeSet</a> { map: <a class="self" href="#1186">self</a>.map.<a href="map.rs.html#1583-1606">split_off</a>(<a href="#1186">value</a>) }
 <a href=#1192 id=1192 data-nosnippet>1192</a>    }
 <a href=#1193 id=1193 data-nosnippet>1193</a>
 <a href=#1194 id=1194 data-nosnippet>1194</a>    <span class="doccomment">/// Creates an iterator that visits elements in the specified range in ascending order and
@@ -1230,7 +1230,7 @@
 <a href=#1230 id=1230 data-nosnippet>1230</a>        R: <a href="https://doc.rust-lang.org/nightly/core/ops/range/trait.RangeBounds.html">RangeBounds</a>&lt;T&gt;,
 <a href=#1231 id=1231 data-nosnippet>1231</a>        F: <a href="https://doc.rust-lang.org/nightly/core/ops/function/trait.FnMut.html">FnMut</a>(<span class="kw-2">&amp;</span>T) -&gt; <a href="https://doc.rust-lang.org/nightly/core/primitive.bool.html">bool</a>,
 <a href=#1232 id=1232 data-nosnippet>1232</a>    {
-<a href=#1233 id=1233 data-nosnippet>1233</a>        <span class="kw">let </span>(inner, alloc) = <a class="self" href="#1227">self</a>.map.<a href="map.rs.html#1653-1681">extract_if_inner</a>(<a href="#1227">range</a>);
+<a href=#1233 id=1233 data-nosnippet>1233</a>        <span class="kw">let </span>(inner, alloc) = <a class="self" href="#1227">self</a>.map.<a href="map.rs.html#1656-1684">extract_if_inner</a>(<a href="#1227">range</a>);
 <a href=#1234 id=1234 data-nosnippet>1234</a>        <a href="#1558-1569">ExtractIf</a> { <a href="#1227">pred</a>, <a href="#1233">inner</a>, <a href="#1233">alloc</a> }
 <a href=#1235 id=1235 data-nosnippet>1235</a>    }
 <a href=#1236 id=1236 data-nosnippet>1236</a>
@@ -1252,7 +1252,7 @@
 <a href=#1252 id=1252 data-nosnippet>1252</a>    </span><span class="attr">#[stable(feature = <span class="string">"rust1"</span>, since = <span class="string">"1.0.0"</span>)]
 <a href=#1253 id=1253 data-nosnippet>1253</a>    #[cfg_attr(not(test), rustc_diagnostic_item = <span class="string">"btreeset_iter"</span>)]
 <a href=#1254 id=1254 data-nosnippet>1254</a>    </span><span class="kw">pub fn </span>iter(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <a href="#135-137">Iter</a>&lt;<span class="lifetime">'_</span>, T&gt; {
-<a href=#1255 id=1255 data-nosnippet>1255</a>        <a href="#135-137">Iter</a> { iter: <a class="self" href="#1254">self</a>.map.<a href="map.rs.html#2784-2786">keys</a>() }
+<a href=#1255 id=1255 data-nosnippet>1255</a>        <a href="#135-137">Iter</a> { iter: <a class="self" href="#1254">self</a>.map.<a href="map.rs.html#2787-2789">keys</a>() }
 <a href=#1256 id=1256 data-nosnippet>1256</a>    }
 <a href=#1257 id=1257 data-nosnippet>1257</a>
 <a href=#1258 id=1258 data-nosnippet>1258</a>    <span class="doccomment">/// Returns the number of elements in the set.
@@ -1272,7 +1272,7 @@
 <a href=#1272 id=1272 data-nosnippet>1272</a>    #[rustc_const_stable(feature = <span class="string">"const_btree_len"</span>, since = <span class="string">"1.101.0"</span>)]
 <a href=#1273 id=1273 data-nosnippet>1273</a>    #[rustc_confusables(<span class="string">"length"</span>, <span class="string">"size"</span>)]
 <a href=#1274 id=1274 data-nosnippet>1274</a>    </span><span class="kw">pub const fn </span>len(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <a href="https://doc.rust-lang.org/nightly/core/primitive.usize.html">usize</a> {
-<a href=#1275 id=1275 data-nosnippet>1275</a>        <a class="self" href="#1274">self</a>.map.<a href="map.rs.html#2847-2849">len</a>()
+<a href=#1275 id=1275 data-nosnippet>1275</a>        <a class="self" href="#1274">self</a>.map.<a href="map.rs.html#2850-2852">len</a>()
 <a href=#1276 id=1276 data-nosnippet>1276</a>    }
 <a href=#1277 id=1277 data-nosnippet>1277</a>
 <a href=#1278 id=1278 data-nosnippet>1278</a>    <span class="doccomment">/// Returns `true` if the set contains no elements.
@@ -1334,7 +1334,7 @@
 <a href=#1334 id=1334 data-nosnippet>1334</a>        </span>T: <a href="../../../../alloc/borrow/trait.Borrow.html">Borrow</a>&lt;Q&gt; + <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#1335 id=1335 data-nosnippet>1335</a>        Q: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#1336 id=1336 data-nosnippet>1336</a>    {
-<a href=#1337 id=1337 data-nosnippet>1337</a>        <a href="#2136-2138">Cursor</a> { inner: <a class="self" href="#1332">self</a>.map.<a href="map.rs.html#2910-2921">lower_bound</a>(<a href="#1332">bound</a>) }
+<a href=#1337 id=1337 data-nosnippet>1337</a>        <a href="#2136-2138">Cursor</a> { inner: <a class="self" href="#1332">self</a>.map.<a href="map.rs.html#2913-2924">lower_bound</a>(<a href="#1332">bound</a>) }
 <a href=#1338 id=1338 data-nosnippet>1338</a>    }
 <a href=#1339 id=1339 data-nosnippet>1339</a>
 <a href=#1340 id=1340 data-nosnippet>1340</a>    <span class="doccomment">/// Returns a [`CursorMut`] pointing at the gap before the smallest element
@@ -1377,7 +1377,7 @@
 <a href=#1377 id=1377 data-nosnippet>1377</a>        </span>T: <a href="../../../../alloc/borrow/trait.Borrow.html">Borrow</a>&lt;Q&gt; + <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#1378 id=1378 data-nosnippet>1378</a>        Q: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#1379 id=1379 data-nosnippet>1379</a>    {
-<a href=#1380 id=1380 data-nosnippet>1380</a>        <a href="#2160-2166">CursorMut</a> { inner: <a class="self" href="#1375">self</a>.map.<a href="map.rs.html#2963-2991">lower_bound_mut</a>(<a href="#1375">bound</a>) }
+<a href=#1380 id=1380 data-nosnippet>1380</a>        <a href="#2160-2166">CursorMut</a> { inner: <a class="self" href="#1375">self</a>.map.<a href="map.rs.html#2966-2994">lower_bound_mut</a>(<a href="#1375">bound</a>) }
 <a href=#1381 id=1381 data-nosnippet>1381</a>    }
 <a href=#1382 id=1382 data-nosnippet>1382</a>
 <a href=#1383 id=1383 data-nosnippet>1383</a>    <span class="doccomment">/// Returns a [`Cursor`] pointing at the gap after the greatest element
@@ -1420,7 +1420,7 @@
 <a href=#1420 id=1420 data-nosnippet>1420</a>        </span>T: <a href="../../../../alloc/borrow/trait.Borrow.html">Borrow</a>&lt;Q&gt; + <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#1421 id=1421 data-nosnippet>1421</a>        Q: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#1422 id=1422 data-nosnippet>1422</a>    {
-<a href=#1423 id=1423 data-nosnippet>1423</a>        <a href="#2136-2138">Cursor</a> { inner: <a class="self" href="#1418">self</a>.map.<a href="map.rs.html#3033-3044">upper_bound</a>(<a href="#1418">bound</a>) }
+<a href=#1423 id=1423 data-nosnippet>1423</a>        <a href="#2136-2138">Cursor</a> { inner: <a class="self" href="#1418">self</a>.map.<a href="map.rs.html#3036-3047">upper_bound</a>(<a href="#1418">bound</a>) }
 <a href=#1424 id=1424 data-nosnippet>1424</a>    }
 <a href=#1425 id=1425 data-nosnippet>1425</a>
 <a href=#1426 id=1426 data-nosnippet>1426</a>    <span class="doccomment">/// Returns a [`CursorMut`] pointing at the gap after the greatest element
@@ -1463,7 +1463,7 @@
 <a href=#1463 id=1463 data-nosnippet>1463</a>        </span>T: <a href="../../../../alloc/borrow/trait.Borrow.html">Borrow</a>&lt;Q&gt; + <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#1464 id=1464 data-nosnippet>1464</a>        Q: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>,
 <a href=#1465 id=1465 data-nosnippet>1465</a>    {
-<a href=#1466 id=1466 data-nosnippet>1466</a>        <a href="#2160-2166">CursorMut</a> { inner: <a class="self" href="#1461">self</a>.map.<a href="map.rs.html#3086-3114">upper_bound_mut</a>(<a href="#1461">bound</a>) }
+<a href=#1466 id=1466 data-nosnippet>1466</a>        <a href="#2160-2166">CursorMut</a> { inner: <a class="self" href="#1461">self</a>.map.<a href="map.rs.html#3089-3117">upper_bound_mut</a>(<a href="#1461">bound</a>) }
 <a href=#1467 id=1467 data-nosnippet>1467</a>    }
 <a href=#1468 id=1468 data-nosnippet>1468</a>}
 <a href=#1469 id=1469 data-nosnippet>1469</a>
@@ -1485,7 +1485,7 @@
 <a href=#1485 id=1485 data-nosnippet>1485</a><span class="kw">impl</span>&lt;T: <a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Ord.html">Ord</a>, A: <a href="../../../../alloc/alloc/trait.AllocatorClone.html">AllocatorClone</a>&gt; <a href="#78-83">BTreeSet</a>&lt;T, A&gt; {
 <a href=#1486 id=1486 data-nosnippet>1486</a>    <span class="kw">fn </span>from_sorted_iter&lt;I: <a href="https://doc.rust-lang.org/nightly/core/iter/traits/iterator/trait.Iterator.html">Iterator</a>&lt;Item = T&gt;&gt;(iter: I, alloc: A) -&gt; <a href="#78-83">BTreeSet</a>&lt;T, A&gt; {
 <a href=#1487 id=1487 data-nosnippet>1487</a>        <span class="kw">let </span>iter = <a href="#1486">iter</a>.<a href="https://doc.rust-lang.org/nightly/core/iter/traits/iterator/trait.Iterator.html#method.map">map</a>(|k| (<a href="#1487">k</a>, <a href="set_val.rs.html#6">SetValZST</a>));
-<a href=#1488 id=1488 data-nosnippet>1488</a>        <span class="kw">let </span>map = <a href="map.rs.html#189-203">BTreeMap</a>::<a href="map.rs.html#1728-1737">bulk_build_from_sorted_iter</a>(<a href="#1487">iter</a>, <a href="#1486">alloc</a>);
+<a href=#1488 id=1488 data-nosnippet>1488</a>        <span class="kw">let </span>map = <a href="map.rs.html#189-203">BTreeMap</a>::<a href="map.rs.html#1731-1740">bulk_build_from_sorted_iter</a>(<a href="#1487">iter</a>, <a href="#1486">alloc</a>);
 <a href=#1489 id=1489 data-nosnippet>1489</a>        <a href="#78-83">BTreeSet</a> { <a href="#1488">map</a> }
 <a href=#1490 id=1490 data-nosnippet>1490</a>    }
 <a href=#1491 id=1491 data-nosnippet>1491</a>}
@@ -1563,7 +1563,7 @@
 <a href=#1563 id=1563 data-nosnippet>1563</a>    <span class="attr">#[unstable(feature = <span class="string">"allocator_ext"</span>, issue = <span class="string">"163177"</span>, implied_by = <span class="string">"allocator_api"</span>)] </span>A: <a href="../../../../alloc/alloc/trait.AllocatorClone.html">AllocatorClone</a> = <a href="../../alloc.rs.html#86">Global</a>,
 <a href=#1564 id=1564 data-nosnippet>1564</a>&gt; {
 <a href=#1565 id=1565 data-nosnippet>1565</a>    pred: F,
-<a href=#1566 id=1566 data-nosnippet>1566</a>    inner: <span class="kw">super</span>::map::<a href="map.rs.html#2173-2186">ExtractIfInner</a>&lt;<span class="lifetime">'a</span>, T, <a href="set_val.rs.html#6">SetValZST</a>, R&gt;,
+<a href=#1566 id=1566 data-nosnippet>1566</a>    inner: <span class="kw">super</span>::map::<a href="map.rs.html#2176-2189">ExtractIfInner</a>&lt;<span class="lifetime">'a</span>, T, <a href="set_val.rs.html#6">SetValZST</a>, R&gt;,
 <a href=#1567 id=1567 data-nosnippet>1567</a>    <span class="doccomment">/// The BTreeMap will outlive this IntoIter so we don't care about drop order for `alloc`.
 <a href=#1568 id=1568 data-nosnippet>1568</a>    </span>alloc: A,
 <a href=#1569 id=1569 data-nosnippet>1569</a>}
@@ -1576,7 +1576,7 @@
 <a href=#1576 id=1576 data-nosnippet>1576</a>{
 <a href=#1577 id=1577 data-nosnippet>1577</a>    <span class="kw">fn </span>fmt(<span class="kw-2">&amp;</span><span class="self">self</span>, f: <span class="kw-2">&amp;mut </span>fmt::<a href="../../../../alloc/fmt/struct.Formatter.html">Formatter</a>&lt;<span class="lifetime">'_</span>&gt;) -&gt; fmt::<a href="../../../../alloc/fmt/type.Result.html">Result</a> {
 <a href=#1578 id=1578 data-nosnippet>1578</a>        <a href="#1577">f</a>.<a href="../../../../alloc/fmt/struct.Formatter.html#method.debug_struct">debug_struct</a>(<span class="string">"ExtractIf"</span>)
-<a href=#1579 id=1579 data-nosnippet>1579</a>            .<a href="../../../../alloc/fmt/struct.DebugStruct.html#method.field">field</a>(<span class="string">"peek"</span>, <span class="kw-2">&amp;</span><a class="self" href="#1577">self</a>.inner.<a href="map.rs.html#2220-2223">peek</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#1579">k</a>))
+<a href=#1579 id=1579 data-nosnippet>1579</a>            .<a href="../../../../alloc/fmt/struct.DebugStruct.html#method.field">field</a>(<span class="string">"peek"</span>, <span class="kw-2">&amp;</span><a class="self" href="#1577">self</a>.inner.<a href="map.rs.html#2223-2226">peek</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#1579">k</a>))
 <a href=#1580 id=1580 data-nosnippet>1580</a>            .<a href="../../../../alloc/fmt/struct.DebugStruct.html#method.finish_non_exhaustive">finish_non_exhaustive</a>()
 <a href=#1581 id=1581 data-nosnippet>1581</a>    }
 <a href=#1582 id=1582 data-nosnippet>1582</a>}
@@ -1593,11 +1593,11 @@
 <a href=#1593 id=1593 data-nosnippet>1593</a>    <span class="kw">fn </span>next(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;T&gt; {
 <a href=#1594 id=1594 data-nosnippet>1594</a>        <span class="kw">let </span>pred = <span class="kw-2">&amp;mut </span><a class="self" href="#1593">self</a>.pred;
 <a href=#1595 id=1595 data-nosnippet>1595</a>        <span class="kw">let </span><span class="kw-2">mut </span>mapped_pred = |k: <span class="kw-2">&amp;</span>T, _v: <span class="kw-2">&amp;mut </span><a href="set_val.rs.html#6">SetValZST</a>| <a href="#1594">pred</a>(<a href="#1595">k</a>);
-<a href=#1596 id=1596 data-nosnippet>1596</a>        <a class="self" href="#1593">self</a>.inner.<a href="map.rs.html#2226-2262">next</a>(<span class="kw-2">&amp;mut </span><a href="#1595">mapped_pred</a>, <a class="self" href="#1593">self</a>.alloc.<a href="https://doc.rust-lang.org/nightly/core/clone/trait.Clone.html#tymethod.clone">clone</a>()).<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#1596">k</a>)
+<a href=#1596 id=1596 data-nosnippet>1596</a>        <a class="self" href="#1593">self</a>.inner.<a href="map.rs.html#2229-2265">next</a>(<span class="kw-2">&amp;mut </span><a href="#1595">mapped_pred</a>, <a class="self" href="#1593">self</a>.alloc.<a href="https://doc.rust-lang.org/nightly/core/clone/trait.Clone.html#tymethod.clone">clone</a>()).<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#1596">k</a>)
 <a href=#1597 id=1597 data-nosnippet>1597</a>    }
 <a href=#1598 id=1598 data-nosnippet>1598</a>
 <a href=#1599 id=1599 data-nosnippet>1599</a>    <span class="kw">fn </span>size_hint(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; (<a href="https://doc.rust-lang.org/nightly/core/primitive.usize.html">usize</a>, <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<a href="https://doc.rust-lang.org/nightly/core/primitive.usize.html">usize</a>&gt;) {
-<a href=#1600 id=1600 data-nosnippet>1600</a>        <a class="self" href="#1599">self</a>.inner.<a href="map.rs.html#2265-2271">size_hint</a>()
+<a href=#1600 id=1600 data-nosnippet>1600</a>        <a class="self" href="#1599">self</a>.inner.<a href="map.rs.html#2268-2274">size_hint</a>()
 <a href=#1601 id=1601 data-nosnippet>1601</a>    }
 <a href=#1602 id=1602 data-nosnippet>1602</a>}
 <a href=#1603 id=1603 data-nosnippet>1603</a>
@@ -2134,7 +2134,7 @@
 <a href=#2134 id=2134 data-nosnippet>2134</a></span><span class="attr">#[derive(<a href="https://doc.rust-lang.org/nightly/core/clone/derive.Clone.html">Clone</a>)]
 <a href=#2135 id=2135 data-nosnippet>2135</a>#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2136 id=2136 data-nosnippet>2136</a></span><span class="kw">pub struct </span><a href="../../../../alloc/collections/btree_set/struct.Cursor.html">Cursor</a>&lt;<span class="lifetime">'a</span>, K: <span class="lifetime">'a</span>&gt; {
-<a href=#2137 id=2137 data-nosnippet>2137</a>    inner: <span class="kw">super</span>::map::<a href="map.rs.html#3126-3130">Cursor</a>&lt;<span class="lifetime">'a</span>, K, <a href="set_val.rs.html#6">SetValZST</a>&gt;,
+<a href=#2137 id=2137 data-nosnippet>2137</a>    inner: <span class="kw">super</span>::map::<a href="map.rs.html#3129-3133">Cursor</a>&lt;<span class="lifetime">'a</span>, K, <a href="set_val.rs.html#6">SetValZST</a>&gt;,
 <a href=#2138 id=2138 data-nosnippet>2138</a>}
 <a href=#2139 id=2139 data-nosnippet>2139</a>
 <a href=#2140 id=2140 data-nosnippet>2140</a><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
@@ -2162,7 +2162,7 @@
 <a href=#2162 id=2162 data-nosnippet>2162</a>    K: <span class="lifetime">'a</span>,
 <a href=#2163 id=2163 data-nosnippet>2163</a>    <span class="attr">#[unstable(feature = <span class="string">"allocator_ext"</span>, issue = <span class="string">"163177"</span>, implied_by = <span class="string">"allocator_api"</span>)] </span>A = <a href="../../alloc.rs.html#86">Global</a>,
 <a href=#2164 id=2164 data-nosnippet>2164</a>&gt; {
-<a href=#2165 id=2165 data-nosnippet>2165</a>    inner: <span class="kw">super</span>::map::<a href="map.rs.html#3160-3167">CursorMut</a>&lt;<span class="lifetime">'a</span>, K, <a href="set_val.rs.html#6">SetValZST</a>, A&gt;,
+<a href=#2165 id=2165 data-nosnippet>2165</a>    inner: <span class="kw">super</span>::map::<a href="map.rs.html#3163-3170">CursorMut</a>&lt;<span class="lifetime">'a</span>, K, <a href="set_val.rs.html#6">SetValZST</a>, A&gt;,
 <a href=#2166 id=2166 data-nosnippet>2166</a>}
 <a href=#2167 id=2167 data-nosnippet>2167</a>
 <a href=#2168 id=2168 data-nosnippet>2168</a><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
@@ -2199,7 +2199,7 @@
 <a href=#2199 id=2199 data-nosnippet>2199</a>    K: <span class="lifetime">'a</span>,
 <a href=#2200 id=2200 data-nosnippet>2200</a>    <span class="attr">#[unstable(feature = <span class="string">"allocator_ext"</span>, issue = <span class="string">"163177"</span>, implied_by = <span class="string">"allocator_api"</span>)] </span>A = <a href="../../alloc.rs.html#86">Global</a>,
 <a href=#2201 id=2201 data-nosnippet>2201</a>&gt; {
-<a href=#2202 id=2202 data-nosnippet>2202</a>    inner: <span class="kw">super</span>::map::<a href="map.rs.html#3198-3209">CursorMutKey</a>&lt;<span class="lifetime">'a</span>, K, <a href="set_val.rs.html#6">SetValZST</a>, A&gt;,
+<a href=#2202 id=2202 data-nosnippet>2202</a>    inner: <span class="kw">super</span>::map::<a href="map.rs.html#3201-3212">CursorMutKey</a>&lt;<span class="lifetime">'a</span>, K, <a href="set_val.rs.html#6">SetValZST</a>, A&gt;,
 <a href=#2203 id=2203 data-nosnippet>2203</a>}
 <a href=#2204 id=2204 data-nosnippet>2204</a>
 <a href=#2205 id=2205 data-nosnippet>2205</a><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
@@ -2217,7 +2217,7 @@
 <a href=#2217 id=2217 data-nosnippet>2217</a>    /// and the cursor is not moved.
 <a href=#2218 id=2218 data-nosnippet>2218</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2219 id=2219 data-nosnippet>2219</a>    </span><span class="kw">pub fn </span>next(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>K&gt; {
-<a href=#2220 id=2220 data-nosnippet>2220</a>        <a class="self" href="#2219">self</a>.inner.<a href="map.rs.html#3225-3238">next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2220">k</a>)
+<a href=#2220 id=2220 data-nosnippet>2220</a>        <a class="self" href="#2219">self</a>.inner.<a href="map.rs.html#3228-3241">next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2220">k</a>)
 <a href=#2221 id=2221 data-nosnippet>2221</a>    }
 <a href=#2222 id=2222 data-nosnippet>2222</a>
 <a href=#2223 id=2223 data-nosnippet>2223</a>    <span class="doccomment">/// Advances the cursor to the previous gap, returning the element that it
@@ -2227,7 +2227,7 @@
 <a href=#2227 id=2227 data-nosnippet>2227</a>    /// and the cursor is not moved.
 <a href=#2228 id=2228 data-nosnippet>2228</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2229 id=2229 data-nosnippet>2229</a>    </span><span class="kw">pub fn </span>prev(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>K&gt; {
-<a href=#2230 id=2230 data-nosnippet>2230</a>        <a class="self" href="#2229">self</a>.inner.<a href="map.rs.html#3246-3259">prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2230">k</a>)
+<a href=#2230 id=2230 data-nosnippet>2230</a>        <a class="self" href="#2229">self</a>.inner.<a href="map.rs.html#3249-3262">prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2230">k</a>)
 <a href=#2231 id=2231 data-nosnippet>2231</a>    }
 <a href=#2232 id=2232 data-nosnippet>2232</a>
 <a href=#2233 id=2233 data-nosnippet>2233</a>    <span class="doccomment">/// Returns a reference to next element without moving the cursor.
@@ -2235,7 +2235,7 @@
 <a href=#2235 id=2235 data-nosnippet>2235</a>    /// If the cursor is at the end of the set then `None` is returned
 <a href=#2236 id=2236 data-nosnippet>2236</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2237 id=2237 data-nosnippet>2237</a>    </span><span class="kw">pub fn </span>peek_next(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>K&gt; {
-<a href=#2238 id=2238 data-nosnippet>2238</a>        <a class="self" href="#2237">self</a>.inner.<a href="map.rs.html#3266-3268">peek_next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2238">k</a>)
+<a href=#2238 id=2238 data-nosnippet>2238</a>        <a class="self" href="#2237">self</a>.inner.<a href="map.rs.html#3269-3271">peek_next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2238">k</a>)
 <a href=#2239 id=2239 data-nosnippet>2239</a>    }
 <a href=#2240 id=2240 data-nosnippet>2240</a>
 <a href=#2241 id=2241 data-nosnippet>2241</a>    <span class="doccomment">/// Returns a reference to the previous element without moving the cursor.
@@ -2243,7 +2243,7 @@
 <a href=#2243 id=2243 data-nosnippet>2243</a>    /// If the cursor is at the start of the set then `None` is returned.
 <a href=#2244 id=2244 data-nosnippet>2244</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2245 id=2245 data-nosnippet>2245</a>    </span><span class="kw">pub fn </span>peek_prev(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>K&gt; {
-<a href=#2246 id=2246 data-nosnippet>2246</a>        <a class="self" href="#2245">self</a>.inner.<a href="map.rs.html#3275-3277">peek_prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2246">k</a>)
+<a href=#2246 id=2246 data-nosnippet>2246</a>        <a class="self" href="#2245">self</a>.inner.<a href="map.rs.html#3278-3280">peek_prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2246">k</a>)
 <a href=#2247 id=2247 data-nosnippet>2247</a>    }
 <a href=#2248 id=2248 data-nosnippet>2248</a>}
 <a href=#2249 id=2249 data-nosnippet>2249</a>
@@ -2255,7 +2255,7 @@
 <a href=#2255 id=2255 data-nosnippet>2255</a>    /// and the cursor is not moved.
 <a href=#2256 id=2256 data-nosnippet>2256</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2257 id=2257 data-nosnippet>2257</a>    </span><span class="kw">pub fn </span>next(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;</span>T&gt; {
-<a href=#2258 id=2258 data-nosnippet>2258</a>        <a class="self" href="#2257">self</a>.inner.<a href="map.rs.html#3287-3290">next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2258">k</a>)
+<a href=#2258 id=2258 data-nosnippet>2258</a>        <a class="self" href="#2257">self</a>.inner.<a href="map.rs.html#3290-3293">next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2258">k</a>)
 <a href=#2259 id=2259 data-nosnippet>2259</a>    }
 <a href=#2260 id=2260 data-nosnippet>2260</a>
 <a href=#2261 id=2261 data-nosnippet>2261</a>    <span class="doccomment">/// Advances the cursor to the previous gap, returning the element that it
@@ -2265,7 +2265,7 @@
 <a href=#2265 id=2265 data-nosnippet>2265</a>    /// and the cursor is not moved.
 <a href=#2266 id=2266 data-nosnippet>2266</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2267 id=2267 data-nosnippet>2267</a>    </span><span class="kw">pub fn </span>prev(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;</span>T&gt; {
-<a href=#2268 id=2268 data-nosnippet>2268</a>        <a class="self" href="#2267">self</a>.inner.<a href="map.rs.html#3298-3301">prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2268">k</a>)
+<a href=#2268 id=2268 data-nosnippet>2268</a>        <a class="self" href="#2267">self</a>.inner.<a href="map.rs.html#3301-3304">prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2268">k</a>)
 <a href=#2269 id=2269 data-nosnippet>2269</a>    }
 <a href=#2270 id=2270 data-nosnippet>2270</a>
 <a href=#2271 id=2271 data-nosnippet>2271</a>    <span class="doccomment">/// Returns a reference to the next element without moving the cursor.
@@ -2273,7 +2273,7 @@
 <a href=#2273 id=2273 data-nosnippet>2273</a>    /// If the cursor is at the end of the set then `None` is returned.
 <a href=#2274 id=2274 data-nosnippet>2274</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2275 id=2275 data-nosnippet>2275</a>    </span><span class="kw">pub fn </span>peek_next(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;</span>T&gt; {
-<a href=#2276 id=2276 data-nosnippet>2276</a>        <a class="self" href="#2275">self</a>.inner.<a href="map.rs.html#3308-3311">peek_next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2276">k</a>)
+<a href=#2276 id=2276 data-nosnippet>2276</a>        <a class="self" href="#2275">self</a>.inner.<a href="map.rs.html#3311-3314">peek_next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2276">k</a>)
 <a href=#2277 id=2277 data-nosnippet>2277</a>    }
 <a href=#2278 id=2278 data-nosnippet>2278</a>
 <a href=#2279 id=2279 data-nosnippet>2279</a>    <span class="doccomment">/// Returns a reference to the previous element without moving the cursor.
@@ -2281,7 +2281,7 @@
 <a href=#2281 id=2281 data-nosnippet>2281</a>    /// If the cursor is at the start of the set then `None` is returned.
 <a href=#2282 id=2282 data-nosnippet>2282</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2283 id=2283 data-nosnippet>2283</a>    </span><span class="kw">pub fn </span>peek_prev(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;</span>T&gt; {
-<a href=#2284 id=2284 data-nosnippet>2284</a>        <a class="self" href="#2283">self</a>.inner.<a href="map.rs.html#3318-3321">peek_prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2284">k</a>)
+<a href=#2284 id=2284 data-nosnippet>2284</a>        <a class="self" href="#2283">self</a>.inner.<a href="map.rs.html#3321-3324">peek_prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2284">k</a>)
 <a href=#2285 id=2285 data-nosnippet>2285</a>    }
 <a href=#2286 id=2286 data-nosnippet>2286</a>
 <a href=#2287 id=2287 data-nosnippet>2287</a>    <span class="doccomment">/// Returns a read-only cursor pointing to the same location as the
@@ -2292,7 +2292,7 @@
 <a href=#2292 id=2292 data-nosnippet>2292</a>    /// `CursorMut` is frozen for the lifetime of the `Cursor`.
 <a href=#2293 id=2293 data-nosnippet>2293</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2294 id=2294 data-nosnippet>2294</a>    </span><span class="kw">pub fn </span>as_cursor(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <a href="#2136-2138">Cursor</a>&lt;<span class="lifetime">'_</span>, T&gt; {
-<a href=#2295 id=2295 data-nosnippet>2295</a>        <a href="#2136-2138">Cursor</a> { inner: <a class="self" href="#2294">self</a>.inner.<a href="map.rs.html#3330-3332">as_cursor</a>() }
+<a href=#2295 id=2295 data-nosnippet>2295</a>        <a href="#2136-2138">Cursor</a> { inner: <a class="self" href="#2294">self</a>.inner.<a href="map.rs.html#3333-3335">as_cursor</a>() }
 <a href=#2296 id=2296 data-nosnippet>2296</a>    }
 <a href=#2297 id=2297 data-nosnippet>2297</a>
 <a href=#2298 id=2298 data-nosnippet>2298</a>    <span class="doccomment">/// Converts the cursor into a [`CursorMutKey`], which allows mutating
@@ -2308,7 +2308,7 @@
 <a href=#2308 id=2308 data-nosnippet>2308</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2309 id=2309 data-nosnippet>2309</a>    </span><span class="kw">pub unsafe fn </span>with_mutable_key(<span class="self">self</span>) -&gt; <a href="#2197-2203">CursorMutKey</a>&lt;<span class="lifetime">'a</span>, T, A&gt; {
 <a href=#2310 id=2310 data-nosnippet>2310</a>        <span class="comment">// ignore-tidy-undocumented-unsafe
-<a href=#2311 id=2311 data-nosnippet>2311</a>        </span><a href="#2197-2203">CursorMutKey</a> { inner: <span class="kw">unsafe </span>{ <a class="self" href="#2309">self</a>.inner.<a href="map.rs.html#3345-3347">with_mutable_key</a>() } }
+<a href=#2311 id=2311 data-nosnippet>2311</a>        </span><a href="#2197-2203">CursorMutKey</a> { inner: <span class="kw">unsafe </span>{ <a class="self" href="#2309">self</a>.inner.<a href="map.rs.html#3348-3350">with_mutable_key</a>() } }
 <a href=#2312 id=2312 data-nosnippet>2312</a>    }
 <a href=#2313 id=2313 data-nosnippet>2313</a>}
 <a href=#2314 id=2314 data-nosnippet>2314</a>
@@ -2320,7 +2320,7 @@
 <a href=#2320 id=2320 data-nosnippet>2320</a>    /// and the cursor is not moved.
 <a href=#2321 id=2321 data-nosnippet>2321</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2322 id=2322 data-nosnippet>2322</a>    </span><span class="kw">pub fn </span>next(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;mut </span>T&gt; {
-<a href=#2323 id=2323 data-nosnippet>2323</a>        <a class="self" href="#2322">self</a>.inner.<a href="map.rs.html#3357-3375">next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2323">k</a>)
+<a href=#2323 id=2323 data-nosnippet>2323</a>        <a class="self" href="#2322">self</a>.inner.<a href="map.rs.html#3360-3378">next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2323">k</a>)
 <a href=#2324 id=2324 data-nosnippet>2324</a>    }
 <a href=#2325 id=2325 data-nosnippet>2325</a>
 <a href=#2326 id=2326 data-nosnippet>2326</a>    <span class="doccomment">/// Advances the cursor to the previous gap, returning the element that it
@@ -2330,7 +2330,7 @@
 <a href=#2330 id=2330 data-nosnippet>2330</a>    /// and the cursor is not moved.
 <a href=#2331 id=2331 data-nosnippet>2331</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2332 id=2332 data-nosnippet>2332</a>    </span><span class="kw">pub fn </span>prev(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;mut </span>T&gt; {
-<a href=#2333 id=2333 data-nosnippet>2333</a>        <a class="self" href="#2332">self</a>.inner.<a href="map.rs.html#3383-3401">prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2333">k</a>)
+<a href=#2333 id=2333 data-nosnippet>2333</a>        <a class="self" href="#2332">self</a>.inner.<a href="map.rs.html#3386-3404">prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2333">k</a>)
 <a href=#2334 id=2334 data-nosnippet>2334</a>    }
 <a href=#2335 id=2335 data-nosnippet>2335</a>
 <a href=#2336 id=2336 data-nosnippet>2336</a>    <span class="doccomment">/// Returns a reference to the next element without moving the cursor.
@@ -2338,7 +2338,7 @@
 <a href=#2338 id=2338 data-nosnippet>2338</a>    /// If the cursor is at the end of the set then `None` is returned
 <a href=#2339 id=2339 data-nosnippet>2339</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2340 id=2340 data-nosnippet>2340</a>    </span><span class="kw">pub fn </span>peek_next(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;mut </span>T&gt; {
-<a href=#2341 id=2341 data-nosnippet>2341</a>        <a class="self" href="#2340">self</a>.inner.<a href="map.rs.html#3408-3413">peek_next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2341">k</a>)
+<a href=#2341 id=2341 data-nosnippet>2341</a>        <a class="self" href="#2340">self</a>.inner.<a href="map.rs.html#3411-3416">peek_next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2341">k</a>)
 <a href=#2342 id=2342 data-nosnippet>2342</a>    }
 <a href=#2343 id=2343 data-nosnippet>2343</a>
 <a href=#2344 id=2344 data-nosnippet>2344</a>    <span class="doccomment">/// Returns a reference to the previous element without moving the cursor.
@@ -2346,7 +2346,7 @@
 <a href=#2346 id=2346 data-nosnippet>2346</a>    /// If the cursor is at the start of the set then `None` is returned.
 <a href=#2347 id=2347 data-nosnippet>2347</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2348 id=2348 data-nosnippet>2348</a>    </span><span class="kw">pub fn </span>peek_prev(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;mut </span>T&gt; {
-<a href=#2349 id=2349 data-nosnippet>2349</a>        <a class="self" href="#2348">self</a>.inner.<a href="map.rs.html#3420-3425">peek_prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2349">k</a>)
+<a href=#2349 id=2349 data-nosnippet>2349</a>        <a class="self" href="#2348">self</a>.inner.<a href="map.rs.html#3423-3428">peek_prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2349">k</a>)
 <a href=#2350 id=2350 data-nosnippet>2350</a>    }
 <a href=#2351 id=2351 data-nosnippet>2351</a>
 <a href=#2352 id=2352 data-nosnippet>2352</a>    <span class="doccomment">/// Returns a read-only cursor pointing to the same location as the
@@ -2357,7 +2357,7 @@
 <a href=#2357 id=2357 data-nosnippet>2357</a>    /// `CursorMutKey` is frozen for the lifetime of the `Cursor`.
 <a href=#2358 id=2358 data-nosnippet>2358</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2359 id=2359 data-nosnippet>2359</a>    </span><span class="kw">pub fn </span>as_cursor(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <a href="#2136-2138">Cursor</a>&lt;<span class="lifetime">'_</span>, T&gt; {
-<a href=#2360 id=2360 data-nosnippet>2360</a>        <a href="#2136-2138">Cursor</a> { inner: <a class="self" href="#2359">self</a>.inner.<a href="map.rs.html#3434-3440">as_cursor</a>() }
+<a href=#2360 id=2360 data-nosnippet>2360</a>        <a href="#2136-2138">Cursor</a> { inner: <a class="self" href="#2359">self</a>.inner.<a href="map.rs.html#3437-3443">as_cursor</a>() }
 <a href=#2361 id=2361 data-nosnippet>2361</a>    }
 <a href=#2362 id=2362 data-nosnippet>2362</a>}
 <a href=#2363 id=2363 data-nosnippet>2363</a>
@@ -2378,7 +2378,7 @@
 <a href=#2378 id=2378 data-nosnippet>2378</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2379 id=2379 data-nosnippet>2379</a>    </span><span class="kw">pub unsafe fn </span>insert_after_unchecked(<span class="kw-2">&amp;mut </span><span class="self">self</span>, value: T) {
 <a href=#2380 id=2380 data-nosnippet>2380</a>        <span class="comment">// SAFETY: Upheld by caller.
-<a href=#2381 id=2381 data-nosnippet>2381</a>        </span><span class="kw">unsafe </span>{ <a class="self" href="#2379">self</a>.inner.<a href="map.rs.html#3666-3669">insert_after_unchecked</a>(<a href="#2379">value</a>, <a href="set_val.rs.html#6">SetValZST</a>) }
+<a href=#2381 id=2381 data-nosnippet>2381</a>        </span><span class="kw">unsafe </span>{ <a class="self" href="#2379">self</a>.inner.<a href="map.rs.html#3669-3672">insert_after_unchecked</a>(<a href="#2379">value</a>, <a href="set_val.rs.html#6">SetValZST</a>) }
 <a href=#2382 id=2382 data-nosnippet>2382</a>    }
 <a href=#2383 id=2383 data-nosnippet>2383</a>
 <a href=#2384 id=2384 data-nosnippet>2384</a>    <span class="doccomment">/// Inserts a new element into the set in the gap that the
@@ -2397,7 +2397,7 @@
 <a href=#2397 id=2397 data-nosnippet>2397</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2398 id=2398 data-nosnippet>2398</a>    </span><span class="kw">pub unsafe fn </span>insert_before_unchecked(<span class="kw-2">&amp;mut </span><span class="self">self</span>, value: T) {
 <a href=#2399 id=2399 data-nosnippet>2399</a>        <span class="comment">// SAFETY: Upheld by caller.
-<a href=#2400 id=2400 data-nosnippet>2400</a>        </span><span class="kw">unsafe </span>{ <a class="self" href="#2398">self</a>.inner.<a href="map.rs.html#3685-3688">insert_before_unchecked</a>(<a href="#2398">value</a>, <a href="set_val.rs.html#6">SetValZST</a>) }
+<a href=#2400 id=2400 data-nosnippet>2400</a>        </span><span class="kw">unsafe </span>{ <a class="self" href="#2398">self</a>.inner.<a href="map.rs.html#3688-3691">insert_before_unchecked</a>(<a href="#2398">value</a>, <a href="set_val.rs.html#6">SetValZST</a>) }
 <a href=#2401 id=2401 data-nosnippet>2401</a>    }
 <a href=#2402 id=2402 data-nosnippet>2402</a>
 <a href=#2403 id=2403 data-nosnippet>2403</a>    <span class="doccomment">/// Inserts a new element into the set in the gap that the
@@ -2411,8 +2411,8 @@
 <a href=#2411 id=2411 data-nosnippet>2411</a>    /// any), then an [`UnorderedKeyError`] is returned since this would
 <a href=#2412 id=2412 data-nosnippet>2412</a>    /// invalidate the [`Ord`] invariant between the elements of the set.
 <a href=#2413 id=2413 data-nosnippet>2413</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
-<a href=#2414 id=2414 data-nosnippet>2414</a>    </span><span class="kw">pub fn </span>insert_after(<span class="kw-2">&amp;mut </span><span class="self">self</span>, value: T) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html">Result</a>&lt;(), <a href="map.rs.html#3744">UnorderedKeyError</a>&gt; {
-<a href=#2415 id=2415 data-nosnippet>2415</a>        <a class="self" href="#2414">self</a>.inner.<a href="map.rs.html#3701-3703">insert_after</a>(<a href="#2414">value</a>, <a href="set_val.rs.html#6">SetValZST</a>)
+<a href=#2414 id=2414 data-nosnippet>2414</a>    </span><span class="kw">pub fn </span>insert_after(<span class="kw-2">&amp;mut </span><span class="self">self</span>, value: T) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html">Result</a>&lt;(), <a href="map.rs.html#3747">UnorderedKeyError</a>&gt; {
+<a href=#2415 id=2415 data-nosnippet>2415</a>        <a class="self" href="#2414">self</a>.inner.<a href="map.rs.html#3704-3706">insert_after</a>(<a href="#2414">value</a>, <a href="set_val.rs.html#6">SetValZST</a>)
 <a href=#2416 id=2416 data-nosnippet>2416</a>    }
 <a href=#2417 id=2417 data-nosnippet>2417</a>
 <a href=#2418 id=2418 data-nosnippet>2418</a>    <span class="doccomment">/// Inserts a new element into the set in the gap that the
@@ -2426,8 +2426,8 @@
 <a href=#2426 id=2426 data-nosnippet>2426</a>    /// any), then an [`UnorderedKeyError`] is returned since this would
 <a href=#2427 id=2427 data-nosnippet>2427</a>    /// invalidate the [`Ord`] invariant between the elements of the set.
 <a href=#2428 id=2428 data-nosnippet>2428</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
-<a href=#2429 id=2429 data-nosnippet>2429</a>    </span><span class="kw">pub fn </span>insert_before(<span class="kw-2">&amp;mut </span><span class="self">self</span>, value: T) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html">Result</a>&lt;(), <a href="map.rs.html#3744">UnorderedKeyError</a>&gt; {
-<a href=#2430 id=2430 data-nosnippet>2430</a>        <a class="self" href="#2429">self</a>.inner.<a href="map.rs.html#3716-3718">insert_before</a>(<a href="#2429">value</a>, <a href="set_val.rs.html#6">SetValZST</a>)
+<a href=#2429 id=2429 data-nosnippet>2429</a>    </span><span class="kw">pub fn </span>insert_before(<span class="kw-2">&amp;mut </span><span class="self">self</span>, value: T) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html">Result</a>&lt;(), <a href="map.rs.html#3747">UnorderedKeyError</a>&gt; {
+<a href=#2430 id=2430 data-nosnippet>2430</a>        <a class="self" href="#2429">self</a>.inner.<a href="map.rs.html#3719-3721">insert_before</a>(<a href="#2429">value</a>, <a href="set_val.rs.html#6">SetValZST</a>)
 <a href=#2431 id=2431 data-nosnippet>2431</a>    }
 <a href=#2432 id=2432 data-nosnippet>2432</a>
 <a href=#2433 id=2433 data-nosnippet>2433</a>    <span class="doccomment">/// Removes the next element from the `BTreeSet`.
@@ -2436,7 +2436,7 @@
 <a href=#2436 id=2436 data-nosnippet>2436</a>    /// unchanged (before the removed element).
 <a href=#2437 id=2437 data-nosnippet>2437</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2438 id=2438 data-nosnippet>2438</a>    </span><span class="kw">pub fn </span>remove_next(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;T&gt; {
-<a href=#2439 id=2439 data-nosnippet>2439</a>        <a class="self" href="#2438">self</a>.inner.<a href="map.rs.html#3725-3727">remove_next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2439">k</a>)
+<a href=#2439 id=2439 data-nosnippet>2439</a>        <a class="self" href="#2438">self</a>.inner.<a href="map.rs.html#3728-3730">remove_next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2439">k</a>)
 <a href=#2440 id=2440 data-nosnippet>2440</a>    }
 <a href=#2441 id=2441 data-nosnippet>2441</a>
 <a href=#2442 id=2442 data-nosnippet>2442</a>    <span class="doccomment">/// Removes the preceding element from the `BTreeSet`.
@@ -2445,7 +2445,7 @@
 <a href=#2445 id=2445 data-nosnippet>2445</a>    /// unchanged (after the removed element).
 <a href=#2446 id=2446 data-nosnippet>2446</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2447 id=2447 data-nosnippet>2447</a>    </span><span class="kw">pub fn </span>remove_prev(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;T&gt; {
-<a href=#2448 id=2448 data-nosnippet>2448</a>        <a class="self" href="#2447">self</a>.inner.<a href="map.rs.html#3734-3736">remove_prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2448">k</a>)
+<a href=#2448 id=2448 data-nosnippet>2448</a>        <a class="self" href="#2447">self</a>.inner.<a href="map.rs.html#3737-3739">remove_prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2448">k</a>)
 <a href=#2449 id=2449 data-nosnippet>2449</a>    }
 <a href=#2450 id=2450 data-nosnippet>2450</a>}
 <a href=#2451 id=2451 data-nosnippet>2451</a>
@@ -2466,7 +2466,7 @@
 <a href=#2466 id=2466 data-nosnippet>2466</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2467 id=2467 data-nosnippet>2467</a>    </span><span class="kw">pub unsafe fn </span>insert_after_unchecked(<span class="kw-2">&amp;mut </span><span class="self">self</span>, value: T) {
 <a href=#2468 id=2468 data-nosnippet>2468</a>        <span class="comment">// SAFETY: Upheld by caller.
-<a href=#2469 id=2469 data-nosnippet>2469</a>        </span><span class="kw">unsafe </span>{ <a class="self" href="#2467">self</a>.inner.<a href="map.rs.html#3459-3486">insert_after_unchecked</a>(<a href="#2467">value</a>, <a href="set_val.rs.html#6">SetValZST</a>) }
+<a href=#2469 id=2469 data-nosnippet>2469</a>        </span><span class="kw">unsafe </span>{ <a class="self" href="#2467">self</a>.inner.<a href="map.rs.html#3462-3489">insert_after_unchecked</a>(<a href="#2467">value</a>, <a href="set_val.rs.html#6">SetValZST</a>) }
 <a href=#2470 id=2470 data-nosnippet>2470</a>    }
 <a href=#2471 id=2471 data-nosnippet>2471</a>
 <a href=#2472 id=2472 data-nosnippet>2472</a>    <span class="doccomment">/// Inserts a new element into the set in the gap that the
@@ -2485,7 +2485,7 @@
 <a href=#2485 id=2485 data-nosnippet>2485</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2486 id=2486 data-nosnippet>2486</a>    </span><span class="kw">pub unsafe fn </span>insert_before_unchecked(<span class="kw-2">&amp;mut </span><span class="self">self</span>, value: T) {
 <a href=#2487 id=2487 data-nosnippet>2487</a>        <span class="comment">// SAFETY: Upheld by caller.
-<a href=#2488 id=2488 data-nosnippet>2488</a>        </span><span class="kw">unsafe </span>{ <a class="self" href="#2486">self</a>.inner.<a href="map.rs.html#3502-3532">insert_before_unchecked</a>(<a href="#2486">value</a>, <a href="set_val.rs.html#6">SetValZST</a>) }
+<a href=#2488 id=2488 data-nosnippet>2488</a>        </span><span class="kw">unsafe </span>{ <a class="self" href="#2486">self</a>.inner.<a href="map.rs.html#3505-3535">insert_before_unchecked</a>(<a href="#2486">value</a>, <a href="set_val.rs.html#6">SetValZST</a>) }
 <a href=#2489 id=2489 data-nosnippet>2489</a>    }
 <a href=#2490 id=2490 data-nosnippet>2490</a>
 <a href=#2491 id=2491 data-nosnippet>2491</a>    <span class="doccomment">/// Inserts a new element into the set in the gap that the
@@ -2499,8 +2499,8 @@
 <a href=#2499 id=2499 data-nosnippet>2499</a>    /// any), then an [`UnorderedKeyError`] is returned since this would
 <a href=#2500 id=2500 data-nosnippet>2500</a>    /// invalidate the [`Ord`] invariant between the elements of the set.
 <a href=#2501 id=2501 data-nosnippet>2501</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
-<a href=#2502 id=2502 data-nosnippet>2502</a>    </span><span class="kw">pub fn </span>insert_after(<span class="kw-2">&amp;mut </span><span class="self">self</span>, value: T) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html">Result</a>&lt;(), <a href="map.rs.html#3744">UnorderedKeyError</a>&gt; {
-<a href=#2503 id=2503 data-nosnippet>2503</a>        <a class="self" href="#2502">self</a>.inner.<a href="map.rs.html#3545-3561">insert_after</a>(<a href="#2502">value</a>, <a href="set_val.rs.html#6">SetValZST</a>)
+<a href=#2502 id=2502 data-nosnippet>2502</a>    </span><span class="kw">pub fn </span>insert_after(<span class="kw-2">&amp;mut </span><span class="self">self</span>, value: T) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html">Result</a>&lt;(), <a href="map.rs.html#3747">UnorderedKeyError</a>&gt; {
+<a href=#2503 id=2503 data-nosnippet>2503</a>        <a class="self" href="#2502">self</a>.inner.<a href="map.rs.html#3548-3564">insert_after</a>(<a href="#2502">value</a>, <a href="set_val.rs.html#6">SetValZST</a>)
 <a href=#2504 id=2504 data-nosnippet>2504</a>    }
 <a href=#2505 id=2505 data-nosnippet>2505</a>
 <a href=#2506 id=2506 data-nosnippet>2506</a>    <span class="doccomment">/// Inserts a new element into the set in the gap that the
@@ -2514,8 +2514,8 @@
 <a href=#2514 id=2514 data-nosnippet>2514</a>    /// any), then an [`UnorderedKeyError`] is returned since this would
 <a href=#2515 id=2515 data-nosnippet>2515</a>    /// invalidate the [`Ord`] invariant between the elements of the set.
 <a href=#2516 id=2516 data-nosnippet>2516</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
-<a href=#2517 id=2517 data-nosnippet>2517</a>    </span><span class="kw">pub fn </span>insert_before(<span class="kw-2">&amp;mut </span><span class="self">self</span>, value: T) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html">Result</a>&lt;(), <a href="map.rs.html#3744">UnorderedKeyError</a>&gt; {
-<a href=#2518 id=2518 data-nosnippet>2518</a>        <a class="self" href="#2517">self</a>.inner.<a href="map.rs.html#3574-3590">insert_before</a>(<a href="#2517">value</a>, <a href="set_val.rs.html#6">SetValZST</a>)
+<a href=#2517 id=2517 data-nosnippet>2517</a>    </span><span class="kw">pub fn </span>insert_before(<span class="kw-2">&amp;mut </span><span class="self">self</span>, value: T) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html">Result</a>&lt;(), <a href="map.rs.html#3747">UnorderedKeyError</a>&gt; {
+<a href=#2518 id=2518 data-nosnippet>2518</a>        <a class="self" href="#2517">self</a>.inner.<a href="map.rs.html#3577-3593">insert_before</a>(<a href="#2517">value</a>, <a href="set_val.rs.html#6">SetValZST</a>)
 <a href=#2519 id=2519 data-nosnippet>2519</a>    }
 <a href=#2520 id=2520 data-nosnippet>2520</a>
 <a href=#2521 id=2521 data-nosnippet>2521</a>    <span class="doccomment">/// Removes the next element from the `BTreeSet`.
@@ -2524,7 +2524,7 @@
 <a href=#2524 id=2524 data-nosnippet>2524</a>    /// unchanged (before the removed element).
 <a href=#2525 id=2525 data-nosnippet>2525</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2526 id=2526 data-nosnippet>2526</a>    </span><span class="kw">pub fn </span>remove_next(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;T&gt; {
-<a href=#2527 id=2527 data-nosnippet>2527</a>        <a class="self" href="#2526">self</a>.inner.<a href="map.rs.html#3597-3619">remove_next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2527">k</a>)
+<a href=#2527 id=2527 data-nosnippet>2527</a>        <a class="self" href="#2526">self</a>.inner.<a href="map.rs.html#3600-3622">remove_next</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2527">k</a>)
 <a href=#2528 id=2528 data-nosnippet>2528</a>    }
 <a href=#2529 id=2529 data-nosnippet>2529</a>
 <a href=#2530 id=2530 data-nosnippet>2530</a>    <span class="doccomment">/// Removes the preceding element from the `BTreeSet`.
@@ -2533,12 +2533,12 @@
 <a href=#2533 id=2533 data-nosnippet>2533</a>    /// unchanged (after the removed element).
 <a href=#2534 id=2534 data-nosnippet>2534</a>    </span><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
 <a href=#2535 id=2535 data-nosnippet>2535</a>    </span><span class="kw">pub fn </span>remove_prev(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;T&gt; {
-<a href=#2536 id=2536 data-nosnippet>2536</a>        <a class="self" href="#2535">self</a>.inner.<a href="map.rs.html#3626-3648">remove_prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2536">k</a>)
+<a href=#2536 id=2536 data-nosnippet>2536</a>        <a class="self" href="#2535">self</a>.inner.<a href="map.rs.html#3629-3651">remove_prev</a>().<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.map">map</a>(|(k, <span class="kw">_</span>)| <a href="#2536">k</a>)
 <a href=#2537 id=2537 data-nosnippet>2537</a>    }
 <a href=#2538 id=2538 data-nosnippet>2538</a>}
 <a href=#2539 id=2539 data-nosnippet>2539</a>
 <a href=#2540 id=2540 data-nosnippet>2540</a><span class="attr">#[unstable(feature = <span class="string">"btree_cursors"</span>, issue = <span class="string">"107540"</span>)]
-<a href=#2541 id=2541 data-nosnippet>2541</a></span><span class="kw">pub use </span><a href="map.rs.html#3744"><span class="kw">super</span>::map::UnorderedKeyError</a>;
+<a href=#2541 id=2541 data-nosnippet>2541</a></span><span class="kw">pub use </span><a href="map.rs.html#3747"><span class="kw">super</span>::map::UnorderedKeyError</a>;
 <a href=#2542 id=2542 data-nosnippet>2542</a>
 <a href=#2543 id=2543 data-nosnippet>2543</a><span class="attr">#[cfg(test)]
 <a href=#2544 id=2544 data-nosnippet>2544</a></span><span class="kw">mod </span>tests;
