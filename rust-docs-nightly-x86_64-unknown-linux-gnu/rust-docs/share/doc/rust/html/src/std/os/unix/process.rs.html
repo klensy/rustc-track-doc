@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `/rustc/7e1da703d5746375a7ec01669c778dc0e2246c35/library/std/src/os/unix/process.rs`."><title>process.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-84fdf7ee.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="std" data-themes="" data-resource-suffix="1.103.0" data-rustdoc-version="1.103.0-nightly (7e1da703d 2026-12-22)" data-channel="nightly" data-search-js="search-cb405593.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-b6a7e907.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../src-files1.103.0.js"></script><script defer src="../../../../static.files/main-78d45f05.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">std/os/unix/</div>process.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Unix-specific extensions to primitives in the [`std::process`] module.
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `/rustc/9431e4e320dee2ca9b1ddc393113a8d41d673ad5/library/std/src/os/unix/process.rs`."><title>process.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-84fdf7ee.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="std" data-themes="" data-resource-suffix="1.103.0" data-rustdoc-version="1.103.0-nightly (9431e4e32 2026-12-23)" data-channel="nightly" data-search-js="search-cb405593.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-b6a7e907.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../src-files1.103.0.js"></script><script defer src="../../../../static.files/main-78d45f05.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">std/os/unix/</div>process.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Unix-specific extensions to primitives in the [`std::process`] module.
 <a href=#2 id=2 data-nosnippet>2</a>//!
 <a href=#3 id=3 data-nosnippet>3</a>//! [`std::process`]: crate::process
 <a href=#4 id=4 data-nosnippet>4</a>
@@ -10,7 +10,7 @@
 <a href=#10 id=10 data-nosnippet>10</a><span class="kw">use </span><a href="../../path.rs.html#2352-2354"><span class="kw">crate</span>::path::Path</a>;
 <a href=#11 id=11 data-nosnippet>11</a><span class="attr">#[cfg(doc)]
 <a href=#12 id=12 data-nosnippet>12</a></span><span class="kw">use </span><span class="kw">crate</span>::process::{<a href="../../process.rs.html#1946">ExitStatus</a>, <a href="../../process.rs.html#2108">ExitStatusError</a>};
-<a href=#13 id=13 data-nosnippet>13</a><span class="kw">use </span><a href="../../sys/process/unix/common.rs.html#638"><span class="kw">crate</span>::sys::process::ChildPipe</a>;
+<a href=#13 id=13 data-nosnippet>13</a><span class="kw">use </span><a href="../../sys/process/unix/common.rs.html#644"><span class="kw">crate</span>::sys::process::ChildPipe</a>;
 <a href=#14 id=14 data-nosnippet>14</a><span class="kw">use </span><span class="kw">crate</span>::sys::{<a href="../../sys/mod.rs.html#38-40">AsInner</a>, <a href="../../sys/mod.rs.html#44-46">AsInnerMut</a>, <a href="../../sys/mod.rs.html#54-56">FromInner</a>, <a href="../../sys/mod.rs.html#49-51">IntoInner</a>};
 <a href=#15 id=15 data-nosnippet>15</a><span class="kw">use crate</span>::{<a href="../../lib.rs.html#640">io</a>, <a href="../../lib.rs.html#649">process</a>, <a href="../../lib.rs.html#735">sys</a>};
 <a href=#16 id=16 data-nosnippet>16</a>
@@ -826,7 +826,7 @@
 <a href=#826 id=826 data-nosnippet>826</a></span><span class="attr">#[must_use]
 <a href=#827 id=827 data-nosnippet>827</a>#[stable(feature = <span class="string">"unix_ppid"</span>, since = <span class="string">"1.27.0"</span>)]
 <a href=#828 id=828 data-nosnippet>828</a></span><span class="kw">pub fn </span><a href="../../../../std/os/unix/process/fn.parent_id.html">parent_id</a>() -&gt; <a href="../../../../std/primitive.u32.html">u32</a> {
-<a href=#829 id=829 data-nosnippet>829</a>    sys::process::<a href="../../sys/process/unix/common.rs.html#695-697">getppid</a>()
+<a href=#829 id=829 data-nosnippet>829</a>    sys::process::<a href="../../sys/process/unix/common.rs.html#701-703">getppid</a>()
 <a href=#830 id=830 data-nosnippet>830</a>}
 <a href=#831 id=831 data-nosnippet>831</a>
 <a href=#832 id=832 data-nosnippet>832</a><span class="doccomment">/// Returns the real user ID of the current process.
@@ -846,7 +846,7 @@
 <a href=#846 id=846 data-nosnippet>846</a></span><span class="attr">#[must_use]
 <a href=#847 id=847 data-nosnippet>847</a>#[unstable(feature = <span class="string">"unix_process_user_group_ids"</span>, issue = <span class="string">"166252"</span>)]
 <a href=#848 id=848 data-nosnippet>848</a></span><span class="kw">pub fn </span><a href="../../../../std/os/unix/process/fn.uid.html">uid</a>() -&gt; <a href="../../../../std/primitive.u32.html">u32</a> {
-<a href=#849 id=849 data-nosnippet>849</a>    sys::process::<a href="../../sys/process/unix/common.rs.html#699-701">getuid</a>()
+<a href=#849 id=849 data-nosnippet>849</a>    sys::process::<a href="../../sys/process/unix/common.rs.html#705-707">getuid</a>()
 <a href=#850 id=850 data-nosnippet>850</a>}
 <a href=#851 id=851 data-nosnippet>851</a>
 <a href=#852 id=852 data-nosnippet>852</a><span class="doccomment">/// Returns the effective user ID of the current process.
@@ -866,7 +866,7 @@
 <a href=#866 id=866 data-nosnippet>866</a></span><span class="attr">#[must_use]
 <a href=#867 id=867 data-nosnippet>867</a>#[unstable(feature = <span class="string">"unix_process_user_group_ids"</span>, issue = <span class="string">"166252"</span>)]
 <a href=#868 id=868 data-nosnippet>868</a></span><span class="kw">pub fn </span><a href="../../../../std/os/unix/process/fn.effective_uid.html">effective_uid</a>() -&gt; <a href="../../../../std/primitive.u32.html">u32</a> {
-<a href=#869 id=869 data-nosnippet>869</a>    sys::process::<a href="../../sys/process/unix/common.rs.html#703-705">geteuid</a>()
+<a href=#869 id=869 data-nosnippet>869</a>    sys::process::<a href="../../sys/process/unix/common.rs.html#709-711">geteuid</a>()
 <a href=#870 id=870 data-nosnippet>870</a>}
 <a href=#871 id=871 data-nosnippet>871</a>
 <a href=#872 id=872 data-nosnippet>872</a><span class="doccomment">/// Returns the real group ID of the current process.
@@ -887,7 +887,7 @@
 <a href=#887 id=887 data-nosnippet>887</a></span><span class="attr">#[must_use]
 <a href=#888 id=888 data-nosnippet>888</a>#[unstable(feature = <span class="string">"unix_process_user_group_ids"</span>, issue = <span class="string">"166252"</span>)]
 <a href=#889 id=889 data-nosnippet>889</a></span><span class="kw">pub fn </span><a href="../../../../std/os/unix/process/fn.gid.html">gid</a>() -&gt; <a href="../../../../std/primitive.u32.html">u32</a> {
-<a href=#890 id=890 data-nosnippet>890</a>    sys::process::<a href="../../sys/process/unix/common.rs.html#707-709">getgid</a>()
+<a href=#890 id=890 data-nosnippet>890</a>    sys::process::<a href="../../sys/process/unix/common.rs.html#713-715">getgid</a>()
 <a href=#891 id=891 data-nosnippet>891</a>}
 <a href=#892 id=892 data-nosnippet>892</a>
 <a href=#893 id=893 data-nosnippet>893</a><span class="doccomment">/// Returns the effective group ID of the current process.
@@ -908,7 +908,7 @@
 <a href=#908 id=908 data-nosnippet>908</a></span><span class="attr">#[must_use]
 <a href=#909 id=909 data-nosnippet>909</a>#[unstable(feature = <span class="string">"unix_process_user_group_ids"</span>, issue = <span class="string">"166252"</span>)]
 <a href=#910 id=910 data-nosnippet>910</a></span><span class="kw">pub fn </span><a href="../../../../std/os/unix/process/fn.effective_gid.html">effective_gid</a>() -&gt; <a href="../../../../std/primitive.u32.html">u32</a> {
-<a href=#911 id=911 data-nosnippet>911</a>    sys::process::<a href="../../sys/process/unix/common.rs.html#711-713">getegid</a>()
+<a href=#911 id=911 data-nosnippet>911</a>    sys::process::<a href="../../sys/process/unix/common.rs.html#717-719">getegid</a>()
 <a href=#912 id=912 data-nosnippet>912</a>}
 <a href=#913 id=913 data-nosnippet>913</a>
 <a href=#914 id=914 data-nosnippet>914</a><span class="doccomment">/// Returns the supplementary group IDs of the current process.
@@ -936,6 +936,6 @@
 <a href=#936 id=936 data-nosnippet>936</a>/// ```
 <a href=#937 id=937 data-nosnippet>937</a></span><span class="attr">#[unstable(feature = <span class="string">"unix_supplementary_groups"</span>, issue = <span class="string">"166559"</span>)]
 <a href=#938 id=938 data-nosnippet>938</a></span><span class="kw">pub fn </span><a href="../../../../std/os/unix/process/fn.supplementary_groups.html">supplementary_groups</a>() -&gt; io::<a href="../../../../std/io/type.Result.html">Result</a>&lt;<a href="../../../../std/vec/struct.Vec.html">Vec</a>&lt;<a href="../../../../std/primitive.u32.html">u32</a>&gt;&gt; {
-<a href=#939 id=939 data-nosnippet>939</a>    sys::process::<a href="../../sys/process/unix/common.rs.html#715-732">getgroups</a>()
+<a href=#939 id=939 data-nosnippet>939</a>    sys::process::<a href="../../sys/process/unix/common.rs.html#721-738">getgroups</a>()
 <a href=#940 id=940 data-nosnippet>940</a>}
 </code></pre></div></section></main></body></html>

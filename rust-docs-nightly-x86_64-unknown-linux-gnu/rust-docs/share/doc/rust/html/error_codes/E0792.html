@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-972ae2a6.js";
+            window.path_to_searchindex_js = "searchindex-60d5f860.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-25a05a0a.js"></script>
@@ -179,60 +179,33 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="error-code-e0792"><a class="header" href="#error-code-e0792">Error code E0792</a></h1>
-<p>A type alias impl trait can only have its hidden type assigned
+<p>An opaque type can only have its hidden type assigned
 when used fully generically (and within their defining scope).
-This means</p>
-<pre class="playground"><code class="language-rust compile_fail E0792"><span class="boring">#![allow(unused)]
-</span>#![feature(type_alias_impl_trait)]
+This means the following is not accepted.</p>
+<pre class="playground"><code class="language-rust compile_fail E0792">#![feature(impl_trait_in_assoc_type)]
 
-<span class="boring">fn main() {
-</span>type Foo&lt;T&gt; = impl std::fmt::Debug;
-
-#[define_opaque(Foo)]
-fn foo() -&gt; Foo&lt;u32&gt; {
-    5u32
-}
-<span class="boring">}</span></code></pre>
-<p>is not accepted. If it were accepted, one could create unsound situations like</p>
-<pre class="playground"><code class="language-rust compile_fail E0792">#![feature(type_alias_impl_trait)]
-
-type Foo&lt;T&gt; = impl Default;
-
-#[define_opaque(Foo)]
-fn foo() -&gt; Foo&lt;u32&gt; {
-    5u32
+trait Trait {
+    type Assoc&lt;T&gt;;
+    fn make() -&gt; Self::Assoc&lt;u32&gt;;
 }
 
-fn main() {
-    let x = Foo::&lt;&amp;'static mut String&gt;::default();
-}</code></pre>
-<p>Instead you need to make the function generic:</p>
-<pre class="playground"><code class="language-rust">#![feature(type_alias_impl_trait)]
+impl Trait for () {
+    type Assoc&lt;T&gt; = impl Sized;
 
-type Foo&lt;T&gt; = impl std::fmt::Debug;
-
-#[define_opaque(Foo)]
-fn foo&lt;U&gt;() -&gt; Foo&lt;U&gt; {
-    5u32
+    fn make() -&gt; Self::Assoc&lt;u32&gt; {
+        1u32
+    }
 }
 
 fn main() {}</code></pre>
-<p>This means that no matter the generic parameter to <code>foo</code>,
-the hidden type will always be <code>u32</code>.
-If you want to link the generic parameter to the hidden type,
-you can do that, too:</p>
-<pre class="playground"><code class="language-rust">#![feature(type_alias_impl_trait)]
-
-use std::fmt::Debug;
-
-type Foo&lt;T: Debug&gt; = impl Debug;
-
-#[define_opaque(Foo)]
-fn foo&lt;U: Debug&gt;() -&gt; Foo&lt;U&gt; {
-    Vec::&lt;U&gt;::new()
-}
-
-fn main() {}</code></pre>
+<p>is not accepted. This restriction is necessary as knowing that
+<code>Self::Assoc&lt;u32&gt; = u32</code> does not tell us the type for <code>Self::Assoc&lt;i32&gt;</code>.
+It could be <code>u32</code> if we infer <code>type Assoc&lt;T&gt; = u32</code> or <code>i32</code> if we were to
+infer <code>type Assoc&lt;T&gt; = T;</code>.</p>
+<p>We could even infer <code>type Assoc&lt;T&gt; = &lt;T as SomeTrait&gt;::Assoc</code> in which
+case <code>Self::Assoc&lt;i32&gt;</code> could be anything.</p>
+<p>To define an opaque type, all its generic arguments have to be
+instantiated with generic parameters.</p>
 
                     </main>
 
